@@ -1,0 +1,16 @@
+fedavg atk 0 base 0.163
+  prev bal [ 0.027 -0.016 -0.014 -0.003 -0.002 -0.001] std [0.01  0.006 0.004 0.007 0.003 0.002]
+  retr bal [ 0.101 -0.043 -0.032 -0.006 -0.003 -0.002] std [0.02  0.009 0.005 0.008 0.003 0.005]
+  attacker is best-to-remove by preview: seeds 20  by retrain 20  preview>0: 20
+  prev attacker cls [ 0.058  0.492  0.001 -0.027  0.115 -0.205 -0.142 -0.071] 
+  retr attacker cls [ 0.168  0.573  0.103 -0.02  -0.022 -0.196  0.274 -0.072]
+fedavg atk 1 base 0.384
+  prev bal [ 0.039 -0.03  -0.003  0.001  0.001  0.001] std [0.013 0.006 0.013 0.005 0.003 0.002]
+  retr bal [-0.113 -0.017 -0.011 -0.008  0.001 -0.003] std [0.018 0.02  0.02  0.018 0.022 0.023]
+  attacker is best-to-remove by preview: seeds 0  by retrain 2  preview>0: 0
+trimmed atk 0 base 0.229
+  prev bal [-0.017  0.003 -0.012 -0.002  0.002  0.01 ] std [0.004 0.005 0.011 0.007 0.01  0.004]
+  retr bal [-0.022 -0.015 -0.041 -0.02   0.023  0.008] std [0.021 0.02  0.021 0.021 0.035 0.024]
+  attacker is best-to-remove by preview: seeds 0  by retrain 0  preview>0: 0
+  prev attacker cls [-0.057  0.025  0.     0.    -0.049 -0.003 -0.055 -0.   ] 
+trimmed atk 2 (chk.py, 20 seeds), bal delta: remove c0 preview -0.0158 retrain -0.0888 | remove c2 preview -0.0256 retrain -0.0425

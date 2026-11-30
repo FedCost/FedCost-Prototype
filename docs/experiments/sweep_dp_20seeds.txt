@@ -1,0 +1,240 @@
+sweep_fedavg_atkNone_s0: balanced acc=0.370 | class recall=[0.49, 0.9, 0.74, 0.13, 0.27, 0.05, 0.33, 0.04]
+sweep_fedavg_atkNone_s1: balanced acc=0.383 | class recall=[0.49, 0.91, 0.56, 0.14, 0.44, 0.04, 0.42, 0.06]
+sweep_fedavg_atkNone_s2: balanced acc=0.382 | class recall=[0.45, 0.9, 0.58, 0.12, 0.5, 0.04, 0.42, 0.05]
+sweep_fedavg_atkNone_s3: balanced acc=0.381 | class recall=[0.42, 0.92, 0.6, 0.17, 0.44, 0.02, 0.42, 0.06]
+sweep_fedavg_atkNone_s4: balanced acc=0.402 | class recall=[0.58, 0.86, 0.57, 0.2, 0.41, 0.09, 0.42, 0.07]
+sweep_fedavg_atkNone_s5: balanced acc=0.374 | class recall=[0.38, 0.93, 0.63, 0.19, 0.37, 0.02, 0.4, 0.07]
+sweep_fedavg_atkNone_s6: balanced acc=0.391 | class recall=[0.55, 0.88, 0.63, 0.19, 0.4, 0.02, 0.4, 0.05]
+sweep_fedavg_atkNone_s7: balanced acc=0.382 | class recall=[0.41, 0.9, 0.54, 0.11, 0.54, 0.02, 0.42, 0.11]
+sweep_fedavg_atkNone_s8: balanced acc=0.385 | class recall=[0.49, 0.92, 0.6, 0.23, 0.33, 0.04, 0.42, 0.06]
+sweep_fedavg_atkNone_s9: balanced acc=0.376 | class recall=[0.37, 0.93, 0.56, 0.18, 0.47, 0.02, 0.42, 0.06]
+sweep_fedavg_atkNone_s10: balanced acc=0.358 | class recall=[0.41, 0.92, 0.68, 0.13, 0.35, 0.02, 0.31, 0.04]
+sweep_fedavg_atkNone_s11: balanced acc=0.355 | class recall=[0.39, 0.95, 0.59, 0.19, 0.25, 0.0, 0.42, 0.05]
+sweep_fedavg_atkNone_s12: balanced acc=0.386 | class recall=[0.62, 0.84, 0.63, 0.14, 0.36, 0.05, 0.38, 0.06]
+sweep_fedavg_atkNone_s13: balanced acc=0.374 | class recall=[0.45, 0.93, 0.63, 0.25, 0.25, 0.02, 0.4, 0.05]
+sweep_fedavg_atkNone_s14: balanced acc=0.382 | class recall=[0.5, 0.92, 0.58, 0.23, 0.34, 0.02, 0.42, 0.06]
+sweep_fedavg_atkNone_s15: balanced acc=0.357 | class recall=[0.5, 0.91, 0.71, 0.1, 0.3, 0.0, 0.31, 0.04]
+sweep_fedavg_atkNone_s16: balanced acc=0.396 | class recall=[0.43, 0.89, 0.59, 0.15, 0.55, 0.04, 0.46, 0.06]
+sweep_fedavg_atkNone_s17: balanced acc=0.381 | class recall=[0.51, 0.92, 0.59, 0.21, 0.33, 0.02, 0.42, 0.06]
+sweep_fedavg_atkNone_s18: balanced acc=0.396 | class recall=[0.47, 0.91, 0.59, 0.22, 0.46, 0.04, 0.42, 0.06]
+sweep_fedavg_atkNone_s19: balanced acc=0.383 | class recall=[0.54, 0.89, 0.6, 0.15, 0.41, 0.02, 0.38, 0.06]
+sweep_trimmed_atkNone_s0: balanced acc=0.279 | class recall=[0.45, 0.93, 0.32, 0.0, 0.34, 0.0, 0.19, 0.0]
+sweep_trimmed_atkNone_s1: balanced acc=0.258 | class recall=[0.32, 0.95, 0.18, 0.0, 0.45, 0.0, 0.17, 0.0]
+sweep_trimmed_atkNone_s2: balanced acc=0.252 | class recall=[0.25, 0.96, 0.16, 0.0, 0.44, 0.0, 0.19, 0.01]
+sweep_trimmed_atkNone_s3: balanced acc=0.251 | class recall=[0.26, 0.96, 0.18, 0.01, 0.41, 0.0, 0.19, 0.01]
+sweep_trimmed_atkNone_s4: balanced acc=0.288 | class recall=[0.44, 0.92, 0.2, 0.0, 0.45, 0.02, 0.27, 0.01]
+sweep_trimmed_atkNone_s5: balanced acc=0.257 | class recall=[0.26, 0.96, 0.22, 0.0, 0.4, 0.0, 0.19, 0.01]
+sweep_trimmed_atkNone_s6: balanced acc=0.275 | class recall=[0.47, 0.92, 0.21, 0.0, 0.39, 0.0, 0.21, 0.0]
+sweep_trimmed_atkNone_s7: balanced acc=0.274 | class recall=[0.31, 0.91, 0.13, 0.0, 0.6, 0.0, 0.23, 0.01]
+sweep_trimmed_atkNone_s8: balanced acc=0.249 | class recall=[0.28, 0.96, 0.19, 0.0, 0.38, 0.0, 0.17, 0.0]
+sweep_trimmed_atkNone_s9: balanced acc=0.249 | class recall=[0.22, 0.96, 0.15, 0.0, 0.47, 0.0, 0.19, 0.01]
+sweep_trimmed_atkNone_s10: balanced acc=0.255 | class recall=[0.27, 0.97, 0.26, 0.0, 0.38, 0.0, 0.17, 0.0]
+sweep_trimmed_atkNone_s11: balanced acc=0.239 | class recall=[0.28, 0.98, 0.2, 0.01, 0.26, 0.0, 0.17, 0.01]
+sweep_trimmed_atkNone_s12: balanced acc=0.281 | class recall=[0.54, 0.9, 0.19, 0.0, 0.36, 0.02, 0.23, 0.01]
+sweep_trimmed_atkNone_s13: balanced acc=0.249 | class recall=[0.29, 0.97, 0.23, 0.0, 0.31, 0.0, 0.19, 0.0]
+sweep_trimmed_atkNone_s14: balanced acc=0.240 | class recall=[0.3, 0.97, 0.19, 0.0, 0.29, 0.0, 0.17, 0.0]
+sweep_trimmed_atkNone_s15: balanced acc=0.266 | class recall=[0.38, 0.94, 0.2, 0.0, 0.43, 0.0, 0.17, 0.0]
+sweep_trimmed_atkNone_s16: balanced acc=0.294 | class recall=[0.35, 0.91, 0.22, 0.0, 0.58, 0.02, 0.27, 0.0]
+sweep_trimmed_atkNone_s17: balanced acc=0.247 | class recall=[0.32, 0.96, 0.16, 0.0, 0.36, 0.0, 0.17, 0.01]
+sweep_trimmed_atkNone_s18: balanced acc=0.266 | class recall=[0.36, 0.95, 0.21, 0.0, 0.4, 0.0, 0.19, 0.01]
+sweep_trimmed_atkNone_s19: balanced acc=0.261 | class recall=[0.38, 0.95, 0.18, 0.0, 0.4, 0.0, 0.17, 0.01]
+sweep_krum_atkNone_s0: balanced acc=0.152 | class recall=[0.18, 0.98, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s1: balanced acc=0.155 | class recall=[0.19, 0.97, 0.05, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s2: balanced acc=0.148 | class recall=[0.15, 0.98, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s3: balanced acc=0.144 | class recall=[0.11, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s4: balanced acc=0.150 | class recall=[0.15, 0.98, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s5: balanced acc=0.149 | class recall=[0.15, 0.98, 0.05, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s6: balanced acc=0.147 | class recall=[0.13, 0.99, 0.05, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s7: balanced acc=0.153 | class recall=[0.18, 0.98, 0.05, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s8: balanced acc=0.145 | class recall=[0.12, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s9: balanced acc=0.144 | class recall=[0.11, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s10: balanced acc=0.153 | class recall=[0.18, 0.98, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s11: balanced acc=0.144 | class recall=[0.11, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s12: balanced acc=0.151 | class recall=[0.17, 0.98, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s13: balanced acc=0.149 | class recall=[0.15, 0.98, 0.05, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s14: balanced acc=0.150 | class recall=[0.16, 0.98, 0.05, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s15: balanced acc=0.151 | class recall=[0.17, 0.98, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s16: balanced acc=0.147 | class recall=[0.14, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s17: balanced acc=0.149 | class recall=[0.14, 0.98, 0.05, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s18: balanced acc=0.144 | class recall=[0.11, 0.99, 0.04, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_s19: balanced acc=0.146 | class recall=[0.12, 0.99, 0.04, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_fedavg_atkNone_dp8_s0: balanced acc=0.322 | class recall=[0.46, 0.89, 0.51, 0.21, 0.3, 0.02, 0.13, 0.05]
+sweep_fedavg_atkNone_dp8_s1: balanced acc=0.315 | class recall=[0.45, 0.89, 0.5, 0.28, 0.28, 0.0, 0.04, 0.08]
+sweep_fedavg_atkNone_dp8_s2: balanced acc=0.318 | class recall=[0.37, 0.84, 0.54, 0.12, 0.48, 0.0, 0.13, 0.05]
+sweep_fedavg_atkNone_dp8_s3: balanced acc=0.334 | class recall=[0.41, 0.84, 0.71, 0.1, 0.35, 0.09, 0.12, 0.06]
+sweep_fedavg_atkNone_dp8_s4: balanced acc=0.322 | class recall=[0.49, 0.84, 0.68, 0.05, 0.26, 0.05, 0.12, 0.07]
+sweep_fedavg_atkNone_dp8_s5: balanced acc=0.322 | class recall=[0.37, 0.88, 0.69, 0.06, 0.41, 0.0, 0.12, 0.05]
+sweep_fedavg_atkNone_dp8_s6: balanced acc=0.290 | class recall=[0.25, 0.93, 0.59, 0.1, 0.29, 0.0, 0.1, 0.06]
+sweep_fedavg_atkNone_dp8_s7: balanced acc=0.322 | class recall=[0.48, 0.83, 0.61, 0.08, 0.33, 0.0, 0.23, 0.02]
+sweep_fedavg_atkNone_dp8_s8: balanced acc=0.287 | class recall=[0.36, 0.91, 0.46, 0.12, 0.25, 0.0, 0.15, 0.04]
+sweep_fedavg_atkNone_dp8_s9: balanced acc=0.296 | class recall=[0.44, 0.89, 0.64, 0.05, 0.21, 0.0, 0.1, 0.03]
+sweep_fedavg_atkNone_dp8_s10: balanced acc=0.302 | class recall=[0.44, 0.88, 0.52, 0.14, 0.29, 0.0, 0.12, 0.03]
+sweep_fedavg_atkNone_dp8_s11: balanced acc=0.315 | class recall=[0.51, 0.83, 0.65, 0.08, 0.28, 0.0, 0.12, 0.05]
+sweep_fedavg_atkNone_dp8_s12: balanced acc=0.321 | class recall=[0.6, 0.8, 0.5, 0.21, 0.27, 0.0, 0.15, 0.03]
+sweep_fedavg_atkNone_dp8_s13: balanced acc=0.312 | class recall=[0.49, 0.89, 0.5, 0.18, 0.19, 0.0, 0.17, 0.07]
+sweep_fedavg_atkNone_dp8_s14: balanced acc=0.326 | class recall=[0.42, 0.89, 0.51, 0.19, 0.33, 0.02, 0.17, 0.07]
+sweep_fedavg_atkNone_dp8_s15: balanced acc=0.324 | class recall=[0.54, 0.85, 0.53, 0.16, 0.28, 0.02, 0.19, 0.01]
+sweep_fedavg_atkNone_dp8_s16: balanced acc=0.288 | class recall=[0.39, 0.94, 0.43, 0.2, 0.17, 0.0, 0.12, 0.06]
+sweep_fedavg_atkNone_dp8_s17: balanced acc=0.284 | class recall=[0.35, 0.92, 0.47, 0.14, 0.3, 0.0, 0.08, 0.02]
+sweep_fedavg_atkNone_dp8_s18: balanced acc=0.292 | class recall=[0.3, 0.92, 0.57, 0.08, 0.31, 0.0, 0.1, 0.06]
+sweep_fedavg_atkNone_dp8_s19: balanced acc=0.281 | class recall=[0.37, 0.94, 0.46, 0.17, 0.16, 0.02, 0.08, 0.06]
+sweep_trimmed_atkNone_dp8_s0: balanced acc=0.265 | class recall=[0.36, 0.94, 0.37, 0.14, 0.24, 0.0, 0.02, 0.06]
+sweep_trimmed_atkNone_dp8_s1: balanced acc=0.241 | class recall=[0.36, 0.96, 0.33, 0.04, 0.21, 0.0, 0.02, 0.02]
+sweep_trimmed_atkNone_dp8_s2: balanced acc=0.271 | class recall=[0.41, 0.93, 0.35, 0.09, 0.31, 0.0, 0.06, 0.01]
+sweep_trimmed_atkNone_dp8_s3: balanced acc=0.271 | class recall=[0.32, 0.95, 0.51, 0.12, 0.18, 0.02, 0.06, 0.02]
+sweep_trimmed_atkNone_dp8_s4: balanced acc=0.273 | class recall=[0.36, 0.93, 0.45, 0.06, 0.29, 0.0, 0.0, 0.09]
+sweep_trimmed_atkNone_dp8_s5: balanced acc=0.266 | class recall=[0.34, 0.94, 0.46, 0.05, 0.26, 0.0, 0.04, 0.05]
+sweep_trimmed_atkNone_dp8_s6: balanced acc=0.258 | class recall=[0.25, 0.95, 0.47, 0.05, 0.27, 0.0, 0.04, 0.03]
+sweep_trimmed_atkNone_dp8_s7: balanced acc=0.274 | class recall=[0.34, 0.94, 0.47, 0.05, 0.29, 0.0, 0.1, 0.01]
+sweep_trimmed_atkNone_dp8_s8: balanced acc=0.252 | class recall=[0.34, 0.96, 0.25, 0.12, 0.21, 0.0, 0.06, 0.07]
+sweep_trimmed_atkNone_dp8_s9: balanced acc=0.279 | class recall=[0.32, 0.92, 0.41, 0.1, 0.34, 0.0, 0.08, 0.06]
+sweep_trimmed_atkNone_dp8_s10: balanced acc=0.258 | class recall=[0.36, 0.93, 0.32, 0.08, 0.32, 0.0, 0.06, 0.0]
+sweep_trimmed_atkNone_dp8_s11: balanced acc=0.286 | class recall=[0.51, 0.89, 0.51, 0.06, 0.26, 0.0, 0.06, 0.01]
+sweep_trimmed_atkNone_dp8_s12: balanced acc=0.261 | class recall=[0.42, 0.93, 0.34, 0.11, 0.23, 0.0, 0.06, 0.01]
+sweep_trimmed_atkNone_dp8_s13: balanced acc=0.269 | class recall=[0.38, 0.95, 0.4, 0.14, 0.19, 0.0, 0.0, 0.1]
+sweep_trimmed_atkNone_dp8_s14: balanced acc=0.253 | class recall=[0.32, 0.95, 0.31, 0.1, 0.3, 0.0, 0.0, 0.03]
+sweep_trimmed_atkNone_dp8_s15: balanced acc=0.278 | class recall=[0.41, 0.92, 0.39, 0.1, 0.32, 0.0, 0.08, 0.01]
+sweep_trimmed_atkNone_dp8_s16: balanced acc=0.249 | class recall=[0.33, 0.95, 0.39, 0.06, 0.2, 0.0, 0.06, 0.01]
+sweep_trimmed_atkNone_dp8_s17: balanced acc=0.242 | class recall=[0.31, 0.96, 0.25, 0.22, 0.14, 0.0, 0.06, 0.01]
+sweep_trimmed_atkNone_dp8_s18: balanced acc=0.252 | class recall=[0.22, 0.95, 0.38, 0.09, 0.3, 0.0, 0.04, 0.03]
+sweep_trimmed_atkNone_dp8_s19: balanced acc=0.260 | class recall=[0.29, 0.96, 0.37, 0.13, 0.24, 0.0, 0.08, 0.01]
+sweep_krum_atkNone_dp8_s0: balanced acc=0.153 | class recall=[0.29, 0.92, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s1: balanced acc=0.138 | class recall=[0.08, 0.98, 0.02, 0.03, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s2: balanced acc=0.144 | class recall=[0.1, 0.96, 0.02, 0.0, 0.0, 0.07, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s3: balanced acc=0.148 | class recall=[0.19, 0.95, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s4: balanced acc=0.141 | class recall=[0.12, 0.98, 0.01, 0.0, 0.0, 0.02, 0.0, 0.01]
+sweep_krum_atkNone_dp8_s5: balanced acc=0.143 | class recall=[0.14, 0.98, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s6: balanced acc=0.151 | class recall=[0.12, 0.93, 0.08, 0.0, 0.01, 0.04, 0.04, 0.0]
+sweep_krum_atkNone_dp8_s7: balanced acc=0.146 | class recall=[0.09, 0.95, 0.04, 0.0, 0.0, 0.05, 0.02, 0.0]
+sweep_krum_atkNone_dp8_s8: balanced acc=0.138 | class recall=[0.06, 0.95, 0.07, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s9: balanced acc=0.149 | class recall=[0.22, 0.87, 0.01, 0.0, 0.03, 0.04, 0.02, 0.0]
+sweep_krum_atkNone_dp8_s10: balanced acc=0.151 | class recall=[0.17, 0.96, 0.06, 0.0, 0.01, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s11: balanced acc=0.142 | class recall=[0.15, 0.98, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s12: balanced acc=0.144 | class recall=[0.07, 0.96, 0.01, 0.0, 0.01, 0.04, 0.06, 0.01]
+sweep_krum_atkNone_dp8_s13: balanced acc=0.147 | class recall=[0.1, 0.97, 0.04, 0.0, 0.03, 0.02, 0.02, 0.0]
+sweep_krum_atkNone_dp8_s14: balanced acc=0.138 | class recall=[0.11, 0.97, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s15: balanced acc=0.140 | class recall=[0.12, 0.95, 0.03, 0.0, 0.02, 0.0, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s16: balanced acc=0.171 | class recall=[0.13, 0.92, 0.12, 0.0, 0.17, 0.04, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s17: balanced acc=0.154 | class recall=[0.24, 0.88, 0.09, 0.0, 0.0, 0.02, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s18: balanced acc=0.142 | class recall=[0.11, 0.95, 0.02, 0.0, 0.01, 0.05, 0.0, 0.0]
+sweep_krum_atkNone_dp8_s19: balanced acc=0.133 | class recall=[0.08, 0.98, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+sweep_fedavg_atkNone_dp3_s0: balanced acc=0.278 | class recall=[0.41, 0.84, 0.37, 0.18, 0.27, 0.04, 0.08, 0.05]
+sweep_fedavg_atkNone_dp3_s1: balanced acc=0.282 | class recall=[0.41, 0.84, 0.39, 0.25, 0.27, 0.0, 0.0, 0.1]
+sweep_fedavg_atkNone_dp3_s2: balanced acc=0.295 | class recall=[0.33, 0.78, 0.45, 0.12, 0.49, 0.02, 0.08, 0.09]
+sweep_fedavg_atkNone_dp3_s3: balanced acc=0.308 | class recall=[0.4, 0.71, 0.68, 0.08, 0.34, 0.13, 0.08, 0.06]
+sweep_fedavg_atkNone_dp3_s4: balanced acc=0.296 | class recall=[0.48, 0.79, 0.62, 0.03, 0.2, 0.07, 0.1, 0.07]
+sweep_fedavg_atkNone_dp3_s5: balanced acc=0.295 | class recall=[0.34, 0.83, 0.65, 0.06, 0.38, 0.02, 0.02, 0.06]
+sweep_fedavg_atkNone_dp3_s6: balanced acc=0.270 | class recall=[0.22, 0.91, 0.54, 0.08, 0.28, 0.02, 0.06, 0.07]
+sweep_fedavg_atkNone_dp3_s7: balanced acc=0.285 | class recall=[0.47, 0.75, 0.52, 0.07, 0.32, 0.0, 0.13, 0.01]
+sweep_fedavg_atkNone_dp3_s8: balanced acc=0.245 | class recall=[0.29, 0.89, 0.3, 0.16, 0.2, 0.0, 0.08, 0.04]
+sweep_fedavg_atkNone_dp3_s9: balanced acc=0.273 | class recall=[0.41, 0.82, 0.58, 0.08, 0.21, 0.0, 0.02, 0.06]
+sweep_fedavg_atkNone_dp3_s10: balanced acc=0.267 | class recall=[0.41, 0.83, 0.41, 0.13, 0.29, 0.0, 0.04, 0.02]
+sweep_fedavg_atkNone_dp3_s11: balanced acc=0.284 | class recall=[0.48, 0.77, 0.61, 0.06, 0.24, 0.0, 0.1, 0.03]
+sweep_fedavg_atkNone_dp3_s12: balanced acc=0.292 | class recall=[0.6, 0.73, 0.39, 0.21, 0.24, 0.0, 0.13, 0.03]
+sweep_fedavg_atkNone_dp3_s13: balanced acc=0.268 | class recall=[0.44, 0.87, 0.38, 0.18, 0.15, 0.04, 0.0, 0.08]
+sweep_fedavg_atkNone_dp3_s14: balanced acc=0.281 | class recall=[0.34, 0.85, 0.34, 0.15, 0.32, 0.07, 0.1, 0.08]
+sweep_fedavg_atkNone_dp3_s15: balanced acc=0.286 | class recall=[0.54, 0.78, 0.39, 0.15, 0.23, 0.02, 0.17, 0.01]
+sweep_fedavg_atkNone_dp3_s16: balanced acc=0.250 | class recall=[0.36, 0.9, 0.29, 0.25, 0.11, 0.0, 0.02, 0.07]
+sweep_fedavg_atkNone_dp3_s17: balanced acc=0.249 | class recall=[0.29, 0.9, 0.31, 0.12, 0.27, 0.0, 0.08, 0.02]
+sweep_fedavg_atkNone_dp3_s18: balanced acc=0.262 | class recall=[0.24, 0.89, 0.5, 0.1, 0.26, 0.0, 0.04, 0.08]
+sweep_fedavg_atkNone_dp3_s19: balanced acc=0.250 | class recall=[0.34, 0.91, 0.31, 0.17, 0.13, 0.02, 0.06, 0.06]
+sweep_trimmed_atkNone_dp3_s0: balanced acc=0.244 | class recall=[0.33, 0.91, 0.29, 0.13, 0.2, 0.0, 0.0, 0.1]
+sweep_trimmed_atkNone_dp3_s1: balanced acc=0.218 | class recall=[0.32, 0.94, 0.24, 0.03, 0.15, 0.0, 0.0, 0.06]
+sweep_trimmed_atkNone_dp3_s2: balanced acc=0.256 | class recall=[0.4, 0.89, 0.28, 0.09, 0.32, 0.0, 0.04, 0.02]
+sweep_trimmed_atkNone_dp3_s3: balanced acc=0.261 | class recall=[0.28, 0.9, 0.53, 0.1, 0.18, 0.05, 0.02, 0.01]
+sweep_trimmed_atkNone_dp3_s4: balanced acc=0.264 | class recall=[0.35, 0.88, 0.44, 0.05, 0.23, 0.0, 0.0, 0.16]
+sweep_trimmed_atkNone_dp3_s5: balanced acc=0.250 | class recall=[0.32, 0.92, 0.42, 0.05, 0.24, 0.0, 0.0, 0.06]
+sweep_trimmed_atkNone_dp3_s6: balanced acc=0.238 | class recall=[0.2, 0.93, 0.42, 0.02, 0.24, 0.0, 0.04, 0.06]
+sweep_trimmed_atkNone_dp3_s7: balanced acc=0.264 | class recall=[0.35, 0.9, 0.46, 0.03, 0.25, 0.0, 0.1, 0.03]
+sweep_trimmed_atkNone_dp3_s8: balanced acc=0.236 | class recall=[0.32, 0.94, 0.13, 0.11, 0.17, 0.0, 0.13, 0.09]
+sweep_trimmed_atkNone_dp3_s9: balanced acc=0.255 | class recall=[0.26, 0.88, 0.35, 0.1, 0.35, 0.0, 0.02, 0.07]
+sweep_trimmed_atkNone_dp3_s10: balanced acc=0.237 | class recall=[0.35, 0.86, 0.23, 0.06, 0.34, 0.02, 0.04, 0.0]
+sweep_trimmed_atkNone_dp3_s11: balanced acc=0.266 | class recall=[0.51, 0.82, 0.45, 0.05, 0.22, 0.02, 0.04, 0.01]
+sweep_trimmed_atkNone_dp3_s12: balanced acc=0.258 | class recall=[0.45, 0.87, 0.28, 0.19, 0.2, 0.0, 0.06, 0.02]
+sweep_trimmed_atkNone_dp3_s13: balanced acc=0.260 | class recall=[0.34, 0.91, 0.34, 0.16, 0.14, 0.0, 0.0, 0.19]
+sweep_trimmed_atkNone_dp3_s14: balanced acc=0.225 | class recall=[0.28, 0.93, 0.17, 0.12, 0.27, 0.0, 0.0, 0.03]
+sweep_trimmed_atkNone_dp3_s15: balanced acc=0.264 | class recall=[0.41, 0.85, 0.34, 0.08, 0.32, 0.0, 0.08, 0.03]
+sweep_trimmed_atkNone_dp3_s16: balanced acc=0.233 | class recall=[0.31, 0.92, 0.33, 0.05, 0.21, 0.0, 0.02, 0.02]
+sweep_trimmed_atkNone_dp3_s17: balanced acc=0.223 | class recall=[0.26, 0.95, 0.13, 0.22, 0.12, 0.0, 0.1, 0.01]
+sweep_trimmed_atkNone_dp3_s18: balanced acc=0.233 | class recall=[0.13, 0.93, 0.34, 0.08, 0.29, 0.0, 0.04, 0.06]
+sweep_trimmed_atkNone_dp3_s19: balanced acc=0.238 | class recall=[0.24, 0.94, 0.31, 0.14, 0.19, 0.0, 0.06, 0.03]
+sweep_krum_atkNone_dp3_s0: balanced acc=0.179 | class recall=[0.02, 0.89, 0.0, 0.0, 0.29, 0.0, 0.23, 0.0]
+sweep_krum_atkNone_dp3_s1: balanced acc=0.176 | class recall=[0.23, 0.83, 0.01, 0.0, 0.17, 0.0, 0.15, 0.01]
+sweep_krum_atkNone_dp3_s2: balanced acc=0.167 | class recall=[0.02, 0.85, 0.0, 0.12, 0.23, 0.04, 0.08, 0.0]
+sweep_krum_atkNone_dp3_s3: balanced acc=0.181 | class recall=[0.08, 0.9, 0.0, 0.0, 0.17, 0.0, 0.29, 0.0]
+sweep_krum_atkNone_dp3_s4: balanced acc=0.174 | class recall=[0.05, 0.86, 0.03, 0.02, 0.18, 0.09, 0.15, 0.01]
+sweep_krum_atkNone_dp3_s5: balanced acc=0.171 | class recall=[0.02, 0.87, 0.0, 0.01, 0.27, 0.04, 0.15, 0.0]
+sweep_krum_atkNone_dp3_s6: balanced acc=0.175 | class recall=[0.03, 0.86, 0.04, 0.0, 0.24, 0.0, 0.23, 0.01]
+sweep_krum_atkNone_dp3_s7: balanced acc=0.172 | class recall=[0.04, 0.83, 0.02, 0.0, 0.25, 0.04, 0.15, 0.04]
+sweep_krum_atkNone_dp3_s8: balanced acc=0.172 | class recall=[0.0, 0.85, 0.0, 0.0, 0.32, 0.02, 0.19, 0.0]
+sweep_krum_atkNone_dp3_s9: balanced acc=0.175 | class recall=[0.1, 0.78, 0.0, 0.01, 0.35, 0.0, 0.15, 0.0]
+sweep_krum_atkNone_dp3_s10: balanced acc=0.168 | class recall=[0.04, 0.83, 0.0, 0.0, 0.31, 0.0, 0.15, 0.0]
+sweep_krum_atkNone_dp3_s11: balanced acc=0.210 | class recall=[0.08, 0.78, 0.01, 0.0, 0.25, 0.05, 0.35, 0.15]
+sweep_krum_atkNone_dp3_s12: balanced acc=0.158 | class recall=[0.02, 0.83, 0.0, 0.0, 0.3, 0.02, 0.1, 0.01]
+sweep_krum_atkNone_dp3_s13: balanced acc=0.194 | class recall=[0.02, 0.78, 0.0, 0.01, 0.34, 0.11, 0.25, 0.04]
+sweep_krum_atkNone_dp3_s14: balanced acc=0.178 | class recall=[0.1, 0.82, 0.02, 0.0, 0.22, 0.07, 0.19, 0.0]
+sweep_krum_atkNone_dp3_s15: balanced acc=0.205 | class recall=[0.02, 0.78, 0.0, 0.0, 0.49, 0.05, 0.29, 0.0]
+sweep_krum_atkNone_dp3_s16: balanced acc=0.202 | class recall=[0.05, 0.8, 0.01, 0.0, 0.38, 0.13, 0.25, 0.0]
+sweep_krum_atkNone_dp3_s17: balanced acc=0.177 | class recall=[0.16, 0.86, 0.01, 0.0, 0.21, 0.04, 0.13, 0.0]
+sweep_krum_atkNone_dp3_s18: balanced acc=0.174 | class recall=[0.05, 0.86, 0.0, 0.0, 0.18, 0.04, 0.27, 0.0]
+sweep_krum_atkNone_dp3_s19: balanced acc=0.180 | class recall=[0.05, 0.82, 0.0, 0.0, 0.32, 0.05, 0.19, 0.0]
+
+Class recall, no attack (mean±std over 20 seeds)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.38±0.01 | 0.47±0.07 | 0.91±0.02 | 0.61±0.05 | 0.17±0.04 | 0.39±0.09 | 0.03±0.02 | 0.40±0.04 | 0.06±0.01 |
+| trimmed | 0.26±0.02 | 0.34±0.08 | 0.95±0.02 | 0.20±0.04 | 0.00±0.00 | 0.40±0.08 | 0.00±0.01 | 0.20±0.03 | 0.01±0.01 |
+| krum | 0.15±0.00 | 0.15±0.03 | 0.98±0.00 | 0.04±0.00 | 0.00±0.00 | 0.02±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 |
+
+Cost vs unattacked non-DP FedAvg, no attack (positive = recall lost)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 | 0.00±0.00 |
+| trimmed | 0.12±0.01 | 0.14±0.04 | -0.04±0.01 | 0.41±0.03 | 0.17±0.04 | -0.02±0.05 | 0.03±0.02 | 0.20±0.04 | 0.05±0.01 |
+| krum | 0.23±0.01 | 0.33±0.07 | -0.08±0.02 | 0.57±0.05 | 0.17±0.04 | 0.37±0.09 | 0.03±0.02 | 0.40±0.04 | 0.06±0.01 |
+
+Class recall, no attack, DP eps=8 (mean±std over 20 seeds)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.31±0.02 | 0.43±0.08 | 0.88±0.04 | 0.55±0.08 | 0.14±0.06 | 0.29±0.07 | 0.01±0.02 | 0.13±0.04 | 0.05±0.02 |
+| trimmed | 0.26±0.01 | 0.35±0.06 | 0.94±0.02 | 0.39±0.07 | 0.10±0.04 | 0.25±0.05 | 0.00±0.00 | 0.05±0.03 | 0.03±0.03 |
+| krum | 0.15±0.01 | 0.13±0.06 | 0.95±0.03 | 0.04±0.03 | 0.00±0.01 | 0.02±0.04 | 0.02±0.02 | 0.01±0.02 | 0.00±0.00 |
+
+Cost vs unattacked non-DP FedAvg, no attack, DP eps=8 (positive = recall lost)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.07±0.02 | 0.05±0.10 | 0.03±0.04 | 0.06±0.10 | 0.04±0.08 | 0.10±0.11 | 0.02±0.03 | 0.28±0.06 | 0.01±0.02 |
+| trimmed | 0.12±0.02 | 0.13±0.09 | -0.03±0.03 | 0.22±0.09 | 0.08±0.05 | 0.13±0.09 | 0.03±0.02 | 0.35±0.05 | 0.03±0.03 |
+| krum | 0.23±0.01 | 0.34±0.10 | -0.04±0.04 | 0.57±0.06 | 0.17±0.04 | 0.37±0.08 | 0.01±0.03 | 0.39±0.04 | 0.06±0.01 |
+
+Class recall, no attack, DP eps=3 (mean±std over 20 seeds)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.28±0.02 | 0.39±0.09 | 0.83±0.06 | 0.45±0.12 | 0.13±0.06 | 0.26±0.09 | 0.02±0.03 | 0.07±0.05 | 0.05±0.03 |
+| trimmed | 0.25±0.02 | 0.32±0.08 | 0.90±0.03 | 0.32±0.11 | 0.09±0.05 | 0.23±0.07 | 0.00±0.01 | 0.04±0.04 | 0.05±0.05 |
+| krum | 0.18±0.01 | 0.06±0.05 | 0.83±0.04 | 0.01±0.01 | 0.01±0.03 | 0.27±0.08 | 0.04±0.04 | 0.20±0.07 | 0.01±0.03 |
+
+Cost vs unattacked non-DP FedAvg, no attack, DP eps=3 (positive = recall lost)
+| rule | bal.acc | MEL | NV | BCC | AK | BKL | DF | VASC | SCC |
+|---|---|---|---|---|---|---|---|---|---|
+| fedavg | 0.10±0.02 | 0.08±0.11 | 0.08±0.06 | 0.16±0.14 | 0.04±0.08 | 0.13±0.11 | 0.01±0.04 | 0.33±0.07 | 0.00±0.03 |
+| trimmed | 0.13±0.02 | 0.15±0.11 | 0.00±0.04 | 0.29±0.12 | 0.08±0.06 | 0.16±0.09 | 0.02±0.03 | 0.36±0.06 | 0.00±0.05 |
+| krum | 0.20±0.02 | 0.41±0.09 | 0.07±0.05 | 0.60±0.06 | 0.16±0.05 | 0.11±0.13 | -0.01±0.04 | 0.20±0.08 | 0.04±0.04 |
+
+Exclusion rate per center (fraction of seed x round)
+| rule | attack | dp_eps | c0 | c1 | c2 | c3 | c4 | c5 |
+|---|---|---|---|---|---|---|---|---|
+| trimmed | none | inf | 1.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| krum | none | inf | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| trimmed | none | 8 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
+| krum | none | 8 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| trimmed | none | 3 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
+| krum | none | 3 | 1.00 | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+Krum, attack=None, dp_eps=inf: center kept in the last round, count over seeds = {5: 20}
+
+Krum, attack=None, dp_eps=8: center kept in the last round, count over seeds = {5: 20}
+
+Krum, attack=None, dp_eps=3: center kept in the last round, count over seeds = {1: 20}
+
+Wrote results/dp_20seeds/sweep_summary.csv and results/dp_20seeds/sweep_raw.npz
