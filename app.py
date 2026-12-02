@@ -4,6 +4,7 @@ Developed by Bülent (Console & Exclusion Preview Track).
 """
 
 import json
+import math
 import shutil
 from pathlib import Path
 import streamlit as st
@@ -18,6 +19,7 @@ from contract import (
 import contract
 import preview
 import audit_log
+import console_utils as cu
 
 # ── Rare-class alert threshold ─────────────────────────────────────────────
 RARE_ALERT_THRESHOLD = 0.20   # DF or VASC recall below this triggers a warning
@@ -133,6 +135,8 @@ def run_group(run_name: str) -> str:
         return "📊 Sweep — Krum"
     if "engine_" in low:
         return "🟢 Gerçek Motor"
+    if low.startswith("lifecycle_"):
+        return "🌗 Karar Ömrü (Gölge Mod)"
     if low.startswith("sim_"):
         return "🧪 Hızlı Simülasyon"
     if "trimmed" in low:
@@ -289,7 +293,7 @@ with st.sidebar:
     # so users can see structure; actual selectbox uses flat list
     group_order = [
         "🟢 Gerçek Motor", "🔵 FedAvg (tekil)", "🔵 Trimmed Mean (tekil)",
-        "🔵 Krum (tekil)", "📊 Sweep — FedAvg", "📊 Sweep — Trimmed Mean",
+        "🔵 Krum (tekil)", "🌗 Karar Ömrü (Gölge Mod)", "📊 Sweep — FedAvg", "📊 Sweep — Trimmed Mean",
         "📊 Sweep — Krum", "🧪 Hızlı Simülasyon", "📁 Diğer"
     ]
     ordered_runs = []
@@ -370,12 +374,21 @@ with st.sidebar:
     cur_sizes     = cur_meta.get("client_sizes", [9930, 3163, 2691, 1807, 655, 351])
     attack_label  = (f"Merkez {cur_attack} (Etiket Çevirme)"
                      if cur_attack is not None and cur_attack >= 0 else "Saldırı Yok (Temiz)")
+    dp_label      = (f"ε={cu.eps_label(cu.run_eps(cur_meta))}, δ={cur_meta.get('dp_delta', 0):.0e}, "
+                     f"C={cur_meta.get('dp_clip', 0):g}" if cu.is_dp_run(cur_meta) else "Kapalı (ε=∞)")
+    cur_shadow    = preview.shadow_clients_of(rounds_data[selected_round])
+    extra_info    = ""
+    if cur_shadow:
+        extra_info += f"  \n**Karantina (gölge):** `{', '.join(f'Center {k}' for k in cur_shadow)}`"
+    if cu.is_partial_data_run(cur_meta):
+        extra_info += f"  \n**Veri oranı:** `%{float(cur_meta['data_fraction']) * 100:.0f}`"
 
     st.info(f"""
 **Savunma:** `{str(cur_agg).upper()}`  
 **Saldırı:** `{attack_label}`  
 **Tür:** `{'🧪 Sentetik' if is_synthetic_run(selected_run) else '🟢 Gerçek Motor'}`  
-**Toplam Tur:** `{total_rounds}`
+**Toplam Tur:** `{total_rounds}`  
+**DP:** `{dp_label}`{extra_info}
 """)
 
     # ── Rare-class alarm in sidebar ─────────────────────────────────────────
@@ -507,7 +520,7 @@ if top_alerts:
     st.markdown(
         f'<div class="alert-rare">⚠️ <strong>Nadir Sınıf Alarmı:</strong> '
         f'{", ".join(top_alerts)} recall &lt; %{RARE_ALERT_THRESHOLD*100:.0f} '
-        f'— dışlama önizlemesi için Tab 3\'ü açın.</div>',
+        f'— dışlama / geri alma önizlemesi için Tab 3\'ü açın.</div>',
         unsafe_allow_html=True
     )
 
@@ -539,7 +552,7 @@ st.divider()
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📈 Sınıf Bazlı İlerleme",
     "🏥 İstemci Telemetrisi & Savunma",
-    "🔍 Dışlama Önizleme",
+    "🔍 Dışlama / Geri Alma Önizleme",
     "⚖️ Savunma Karşılaştırması",
     "📋 Denetim Raporu"
 ])
@@ -610,41 +623,130 @@ with tab2:
     st.subheader(f"Tur {selected_round} — İstemci Durumu ve Telemetri")
     st.caption("Hastanelerden görüntü alınmaz; yalnızca doğrulama özeti, norm ve koordinat kırpılma durumları.")
 
+    dp_on = cu.is_dp_run(cur_meta)
+
+    # ── ε gauge (DP runs only) ────────────────────────────────────────────
+    if dp_on:
+        st.markdown("#### 🔐 Gizlilik Bütçesi (Kayıt Düzeyi DP-SGD)")
+        eps_val = cu.run_eps(cur_meta)
+        g_col1, g_col2 = st.columns([1, 2])
+        with g_col1:
+            fig_eps = go.Figure(go.Indicator(
+                mode="gauge+number",
+                value=eps_val,
+                number={"prefix": "ε = "},
+                gauge={
+                    "axis": {"range": [0, max(10.0, eps_val)], "tickvals": [0, 3, 8, 10]},
+                    "bar": {"color": "#1E88E5"},
+                    "threshold": {"line": {"color": "#455A64", "width": 2}, "value": eps_val},
+                },
+            ))
+            fig_eps.update_layout(height=200, margin=dict(l=20, r=20, t=20, b=10))
+            st.plotly_chart(fig_eps, width="stretch")
+        with g_col2:
+            trained_dp = [c for c in clients_round.values() if "clipped_frac" in c]
+            mean_clip = float(np.mean([c["clipped_frac"] for c in trained_dp])) if trained_dp else float("nan")
+            m1, m2, m3 = st.columns(3)
+            m1.metric("δ", f"{cur_meta.get('dp_delta', float('nan')):.0e}")
+            m2.metric("Kırpma normu (C)", f"{cur_meta.get('dp_clip', float('nan')):g}")
+            m3.metric("Kırpılan örnek (ort.)", "—" if np.isnan(mean_clip) else f"{mean_clip:.1%}")
+            st.caption(
+                "ε, koşunun tüm turları için hesaplanmış toplam (nominal) bütçedir; küçük ε daha güçlü gizlilik demektir. "
+                "Muhasebe Poisson alt örnekleme varsayar, motor ise karıştırıp sıralı batch kullanır; "
+                "bu yüzden değer kesin bir garanti değildir."
+            )
+    else:
+        st.caption("🔓 Bu koşuda DP kapalı (ε = ∞).")
+
+    # ── Client table ──────────────────────────────────────────────────────
+    def fmt_rec(v):
+        return "—" if (v is None or np.isnan(v)) else f"{v:.1%}"
+
+    trained_norms = [
+        float(clients_round[str(k)].get("update_norm", 0.0)) for k in range(N_CLIENTS)
+        if str(k) in clients_round
+        and cu.client_role(cur_meta, clients_round[str(k)], k) != "left_out"
+    ]
+    median_norm = float(np.median(trained_norms)) if trained_norms else 0.0
+
     client_rows = []
     for k in range(N_CLIENTS):
         c_info    = clients_round.get(str(k), {})
-        c_recalls = c_info.get("class_recall", [0]*N_CLASSES)
-
-        def fmt_rec(v):
-            return "—" if (v is None or np.isnan(v)) else f"{v:.1%}"
-
-        df_idx   = CLASS_NAMES.index("DF")
-        vasc_idx = CLASS_NAMES.index("VASC")
-        excluded = c_info.get("excluded", False)
-        client_rows.append({
+        c_recalls = c_info.get("class_recall", [np.nan] * N_CLASSES)
+        role      = cu.client_role(cur_meta, c_info, k)
+        norm      = float(c_info.get("update_norm", 0.0))
+        row = {
             "Merkez":          f"Center {k}",
-            "Güncelleme Norm": round(c_info.get("update_norm", 0.0), 4),
-            "Durum":           "DIŞLANDI / KIRPILDI" if excluded else "DAHİL",
+            "Güncelleme Norm": round(norm, 4),
+            "Norm / Medyan":   "—" if role == "left_out" or median_norm <= 0 else f"{norm / median_norm:.2f}×",
+            "Durum":           cu.ROLE_LABELS[role],
             "Gerekçe":         c_info.get("reason") or "Normal varyans içinde",
             "MEL":             fmt_rec(c_recalls[0]),
             "NV":              fmt_rec(c_recalls[1]),
-            "DF ⚠️":          fmt_rec(c_recalls[df_idx]),
-            "VASC ⚠️":        fmt_rec(c_recalls[vasc_idx])
-        })
+            "DF ⚠️":           fmt_rec(c_recalls[CLASS_NAMES.index("DF")]),
+            "VASC ⚠️":         fmt_rec(c_recalls[CLASS_NAMES.index("VASC")]),
+        }
+        if dp_on:
+            row["Kırpılan Örnek"] = fmt_rec(c_info.get("clipped_frac", np.nan))
+        client_rows.append(row)
     df_clients = pd.DataFrame(client_rows)
 
     def color_status(val):
-        if "DIŞLANDI" in str(val):
+        val = str(val)
+        if "KARANTİNA" in val:
+            return "background-color:#FFE0B2; color:#E65100; font-weight:bold"
+        if "KOALİSYON DIŞI" in val:
+            return "background-color:#ECEFF1; color:#455A64; font-weight:bold"
+        if "DIŞLANDI" in val:
             return "background-color:#FFCDD2; color:#B71C1C; font-weight:bold"
         return "background-color:#C8E6C9; color:#1B5E20; font-weight:bold"
 
     st.dataframe(df_clients.style.map(color_status, subset=["Durum"]),
                  width="stretch")
 
+    # ── Deviation info card ───────────────────────────────────────────────
+    st.markdown("#### 🧭 Sapma Bilgi Kartı")
+    card_ks = [k for k in range(N_CLIENTS)
+               if cu.deviation_card(clients_round, k, cur_meta) is not None]
+    if card_ks:
+        cards = {k: cu.deviation_card(clients_round, k, cur_meta) for k in card_ks}
+        most_deviant = max(card_ks, key=lambda k: np.nan_to_num(abs(cards[k]["norm_ratio"] - 1.0)))
+        card_k = st.selectbox(
+            "Merkez:", card_ks, index=card_ks.index(most_deviant),
+            format_func=lambda x: f"Center {x} ({cu.ROLE_LABELS[cards[x]['role']].lower()})",
+            help="Varsayılan: güncelleme normu medyandan en çok ayrılan merkez."
+        )
+        card = cards[card_k]
+        with st.container(border=True):
+            st.markdown(f"**Center {card_k} — {cu.ROLE_LABELS[card['role']]}**"
+                        + (f" · _{card['reason']}_" if card["reason"] else ""))
+            ratio = card["norm_ratio"]
+            ratio_txt = "—" if np.isnan(ratio) else f"{ratio:.2f} katı"
+            lines = [f"- **Güncelleme normu:** {card['update_norm']:.3f} "
+                     f"(bu turda eğitilen merkezlerin medyanının {ratio_txt})"]
+            if card["class_gaps"]:
+                gap_txt = ", ".join(
+                    f"{g['class']} {g['diff'] * 100:+.0f} puan ({g['own']:.0%} / {g['peer_median']:.0%})"
+                    for g in card["class_gaps"]
+                )
+                lines.append(f"- **Diğer merkezlerin medyanından en çok ayrılan yerel recall:** {gap_txt}")
+            if card["dp"]:
+                d = card["dp"]
+                rare_txt = ", ".join(f"{n} {v:.0%}" for n, v in d["rare_clipped"].items() if not np.isnan(v))
+                lines.append(
+                    f"- **DP kırpma:** örneklerin {d['clipped_frac']:.0%}'i kırpıldı; en çok kırpılan sınıf "
+                    f"{d['top_class']} ({d['top_class_frac']:.0%})" + (f"; nadir sınıflar: {rare_txt}" if rare_txt else "")
+                )
+            st.markdown("\n".join(lines))
+            st.caption("Yalnız telemetri, teşhis değildir. Yerel recall her merkezin kendi doğrulama verisinde ölçülür; "
+                       "merkezler arası farkın bir kısmı veri dağılımından gelir.")
+    else:
+        st.info("Bu turda eğitilen merkez yok.")
+
     # Heatmap
     st.markdown("#### İstemciler Arası Sınıf Başarım Karşılaştırması")
     matrix_recalls = [
-        clients_round.get(str(k), {}).get("class_recall", [0]*N_CLASSES)
+        clients_round.get(str(k), {}).get("class_recall", [np.nan] * N_CLASSES)
         for k in range(N_CLIENTS)
     ]
     fig_heat = px.imshow(
@@ -660,18 +762,52 @@ with tab2:
     st.plotly_chart(fig_heat, width="stretch")
 
 
-# --- TAB 3: Dışlama Önizleme ---
-with tab3:
-    st.subheader("🔍 Karar Öncesi Dışlama Önizlemesi (Exclusion Preview)")
-    st.markdown("""
-    Bir veya birden fazla hastaneyi dışlamadan önce, sistem **veriye dokunmadan ve tam eğitim yapmadan** alternatif modeli hesaplar.  
-    Aşağıdan incelenecek / dışlanacak hastane(leri) seçerek dışlamanın hangi hastalığa ne kadara mal olacağını karar anında görün.
-    """)
+# --- TAB 3: Dışlama / Geri Alma Önizleme ---
+DIRECTION_TEXT = {"up": "↑ artar", "down": "↓ düşer", "flat": "≈ belirgin değişiklik yok"}
 
-    st.info("""
-    ℹ️ **Metodolojik Not (RQ3 — Tek Turluk Yeniden Toplama Tahmini):**  
-    Bu önizleme, dışlanan merkez(ler) olmadan tüm federasyonu baştan 15 tur **yeniden eğitmek yerine**, mevcut turdaki istemci ağırlıklarını anlık olarak yeniden toplar (*One-Round Counterfactual Re-aggregation*).  
-    Saldırısız FedAvg'de, son turda, 20 seed üzerinden yeniden eğitimle karşılaştırıldığında: tek bir koşuda korelasyon ortalama $r = 0.68$ (0.41–0.87 arası), 20 seed ortalamasında $r = 0.90$. Önizleme etkinin yönünü ve merkez sıralamasını büyük ölçüde doğru verir, ancak büyüklüğünü yaklaşık 1.5 kat küçük tahmin eder ve küçük merkezlerde (3, 4, 5) ayırt edici değildir. Tek bir koşudaki sayılar seed gürültüsü içerir; Trimmed Mean ve Krum için yeniden eğitim referansı yoktur.
+
+def ranking_table(ranking, selected, mode):
+    """Center ranking by balanced-accuracy direction; the headline of the preview."""
+    rows = []
+    for i, r in enumerate(ranking, start=1):
+        rows.append({
+            "Sıra": i,
+            "Merkez": f"Center {r['client']}" + ("  ◀ seçili" if r["client"] in selected else ""),
+            "Dengeli doğruluk": DIRECTION_TEXT[r["direction"]],
+            "Önizleme (puan)": f"{r['bal_delta'] * 100:+.1f}",
+        })
+    title = ("Tek merkez dışlanırsa dengeli doğruluk (en yüksek = çıkarılması en az zarar veren / en çok kazandıran)"
+             if mode == "exclusion" else
+             "Tek gölge merkez geri alınırsa dengeli doğruluk")
+    st.markdown(f"**Merkez sıralaması** — {title}")
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+
+def class_detail_expander(values, title, y_title):
+    """Per-class view, collapsed: per-class amounts are not promised by the preview."""
+    with st.expander("Sınıf bazlı ayrıntı (yalnız keşif amaçlı — sınıf bazlı miktar vaat edilmez)", expanded=False):
+        st.caption(
+            "Sınıf düzeyinde önizleme yeniden eğitimle tutarlı değildir: FedAvg + saldırgan c0 demosunda c0 çıkınca "
+            "VASC önizlemede −14 puan, yeniden eğitimde +27 puan (20 seed). Karar için dengeli doğruluk yönünü ve "
+            "merkez sıralamasını kullanın."
+        )
+        fig = go.Figure(go.Bar(
+            x=CLASS_NAMES,
+            y=[v * 100 for v in values],
+            marker_color=["#90A4AE"] * N_CLASSES,
+        ))
+        fig.update_layout(title=title, yaxis_title=y_title, height=320)
+        st.plotly_chart(fig, width="stretch")
+
+
+with tab3:
+    st.subheader("🔍 Karar Öncesi Önizleme: Dışlama ve Geri Alma")
+    st.markdown("""
+    Sistem **veriye dokunmadan ve yeniden eğitim yapmadan**, seçili turdaki istemci ağırlıklarını yeniden toplayarak alternatif modeli hesaplar.
+    - **Aktif** bir merkez seçerseniz → **Dışlama Önizlemesi**: merkez çıkarılırsa ne olur?
+    - **Gölge (karantinadaki)** bir merkez seçerseniz → **Geri Alma Önizlemesi**: merkez geri alınırsa ne olur?
+
+    Öne çıkan çıktı **dengeli doğruluğun yönü** ve **merkez sıralamasıdır**; sınıf bazlı miktarlar güvenilir değildir.
     """)
 
     updates_dir = RUNS_DIR / selected_run / "updates"
@@ -679,97 +815,103 @@ with tab3:
     if not has_updates:
         st.warning(f"⚠️ **Model Güncellemeleri Bulunamadı:** `{selected_run}` koşusunda `updates/` klasörü yer almıyor. "
                    "Parametre tarama (sweep_*) koşularında disk alanı tasarrufu için ağırlık matrisleri kaydedilmemiş veya silinmiş olabilir. "
-                   "Dışlama önizlemesi yalnızca ağırlıkları saklanan tekil koşularda çalışır.")
+                   "Önizleme yalnızca ağırlıkları saklanan tekil koşularda çalışır.")
     else:
-        p_col1, p_col2 = st.columns([1, 2])
+        round_shadow = preview.shadow_clients_of(cur_round_info)
+        saved_ks  = [k for k in range(N_CLIENTS) if (updates_dir / f"r{selected_round}_c{k}.npy").exists()]
+        active_ks = [k for k in saved_ks if k not in round_shadow]
+        shadow_ks = [k for k in saved_ks if k in round_shadow]
+        default_ks = shadow_ks[:1] or ([2] if 2 in active_ks else active_ks[:1])
+        rule_choice = cu.run_agg(cur_meta, selected_run) or "fedavg"
+
+        def center_option(x):
+            if x in round_shadow:
+                return f"Center {x} — gölge (karantina)"
+            tag = " (Nadir Sınıf Taşıyıcısı)" if x == 2 else " (Cihaz Farkı)" if x == 4 else ""
+            return f"Center {x} — aktif{tag}"
+
+        p_col1, p_col2 = st.columns([2, 1])
         with p_col1:
             target_ks = st.multiselect(
-                "İncelenecek / Dışlanacak Merkez(ler):",
-                range(N_CLIENTS),
-                default=[2],
-                format_func=lambda x: f"Center {x} {'(Nadir Sınıf Taşıyıcısı)' if x == 2 else '(Cihaz Farkı)' if x == 4 else ''}"
+                "İncelenecek merkez(ler):",
+                saved_ks,
+                default=default_ks,
+                format_func=center_option
             )
-            rule_choice = cur_meta.get("aggregation") or cur_meta.get("agg", "trimmed")
             st.write(f"Kullanılan Toplama Kuralı: **{rule_choice.upper()}**")
+            left_out = [k for k in range(N_CLIENTS) if k not in saved_ks]
+            if left_out:
+                st.caption(f"Bu turda güncellemesi olmayan (koalisyon dışı): "
+                           f"{', '.join(f'Center {k}' for k in left_out)}")
+
+        sel_shadow = [k for k in target_ks if k in round_shadow]
+        sel_active = [k for k in target_ks if k not in round_shadow]
+        prev_result, mode = None, None
 
         if not target_ks:
             st.info("Lütfen önizleme için en az bir merkez seçin.")
+        elif sel_shadow and sel_active:
+            st.warning("Aktif ve karantinadaki merkezler aynı önizlemede seçilemez: aktifler için dışlama, "
+                       "gölge merkezler için geri alma sorulur. Lütfen yalnız bir türü seçin.")
         else:
-            # Run preview calculation with real client sizes
-            with st.spinner("Ağırlıklar üzerinden dışlama önizlemesi hesaplanıyor..."):
+            mode = "readmission" if sel_shadow else "exclusion"
+            with st.spinner("Ağırlıklar üzerinden önizleme hesaplanıyor..."):
                 try:
-                    import importlib
-                    importlib.reload(preview)
-                    prev_result = preview.preview_exclusion(
-                        run_id=selected_run,
-                        round_t=selected_round,
-                        excluded_clients=target_ks,
-                        rule=rule_choice,
-                        client_sizes=cur_sizes
-                    )
+                    if mode == "readmission":
+                        prev_result = preview.preview_readmission(
+                            selected_run, selected_round, sel_shadow, rule=rule_choice, client_sizes=cur_sizes)
+                    else:
+                        prev_result = preview.preview_exclusion(
+                            selected_run, selected_round, sel_active, rule=rule_choice, client_sizes=cur_sizes)
+                    ranking = preview.rank_centers(
+                        selected_run, selected_round, rule=rule_choice, client_sizes=cur_sizes, mode=mode)
                 except Exception as e:
                     st.error(f"Önizleme hesaplanırken hata oluştu: {e}")
                     prev_result = None
 
-            if prev_result:
-                expl = prev_result["explanation"]
-                st.info(f"📊 **Dışlama Etki Özeti:** {expl}")
-                if not prev_result["has_real_features"]:
-                    st.warning("⚠️ **Yaklaşık Tahmin:** `features/` altında test öznitelikleri bulunamadı. Aşağıdaki sayılar "
-                               "model değerlendirmesinden değil, tur telemetrisinden türetilen kaba bir tahmindir.")
+        if prev_result:
+            target_str = ", ".join(f"Center {k}" for k in target_ks)
+            if not prev_result["has_real_features"]:
+                st.warning("⚠️ **Yaklaşık Tahmin:** `features/` altında test öznitelikleri bulunamadı. Aşağıdaki sayılar "
+                           "model değerlendirmesinden değil, tur telemetrisinden türetilen kaba bir tahmindir.")
 
-                # Waterfall / Bar chart of Class Costs
-                costs = prev_result["class_costs"]
-                deltas = prev_result["delta_recalls"]
+            # ── Exclusion preview (active centers) ──────────────────────
+            if mode == "exclusion":
+                st.markdown(f"### 🚪 Dışlama Önizlemesi — {target_str}")
+                st.info("""
+                ℹ️ **Metodolojik Not (RQ3 — Tek Turluk Yeniden Toplama Tahmini):**
 
-                df_cost = pd.DataFrame({
-                    "Sınıf": CLASS_NAMES,
-                    "Maliyet (Kayıp)": costs,
-                    "Değişim": deltas,
-                    "Renk": ["#D32F2F" if d < -0.0001 else "#388E3C" if d > 0.0001 else "#757575" for d in deltas]
-                })
+                Bu önizleme, dışlanan merkez(ler) olmadan tüm federasyonu baştan 15 tur **yeniden eğitmek yerine**, mevcut turdaki istemci ağırlıklarını anlık olarak yeniden toplar (*One-Round Counterfactual Re-aggregation*).
 
-                target_str = ", ".join(f"Center {k}" for k in target_ks)
-                fig_bar = go.Figure()
-                fig_bar.add_trace(go.Bar(
-                    x=df_cost["Sınıf"],
-                    y=df_cost["Değişim"] * 100,
-                    marker_color=df_cost["Renk"],
-                    text=[f"{v:+.1f}%" for v in (df_cost["Değişim"] * 100)],
-                    textposition="auto"
-                ))
-                fig_bar.update_layout(
-                    title=f"{target_str} Dışlandığında Sınıf Başına Recall Değişimi (%)",
-                    yaxis_title="Recall Değişimi (%) — Eksi Değer Kaybı Gösterir",
-                    height=380
-                )
-                st.plotly_chart(fig_bar, use_container_width=True)
+                Saldırısız FedAvg'de, son turda, 20 seed üzerinden yeniden eğitimle karşılaştırıldığında: tek bir koşuda korelasyon ortalama $r = 0.68$ (0.41–0.87 arası), 20 seed ortalamasında $r = 0.90$. Önizleme etkinin yönünü ve merkez sıralamasını büyük ölçüde doğru verir, ancak büyüklüğünü yaklaşık 1.5 kat küçük tahmin eder ve küçük merkezlerde (3, 4, 5) ayırt edici değildir. Tek bir koşudaki sayılar seed gürültüsü içerir; Trimmed Mean ve Krum için yeniden eğitim referansı yoktur.
+                """)
+                h1, h2 = st.columns(2)
+                h1.metric("Mevcut dengeli doğruluk", f"{prev_result['full_balanced_acc']:.1%}")
+                h2.metric("Dışlanırsa (önizleme)", f"{prev_result['preview_balanced_acc']:.1%}",
+                          delta=f"{prev_result['bal_acc_delta'] * 100:+.1f} puan")
+                st.info(f"📊 **Dışlama Etki Özeti:** {prev_result['explanation']}")
+                ranking_table(ranking, target_ks, mode)
+                class_detail_expander(prev_result["delta_recalls"],
+                                      f"{target_str} dışlanırsa sınıf başına recall değişimi",
+                                      "Recall değişimi (puan)")
 
-                # Ground Truth LOO comparison (RQ3) - ONLY shown for clean FedAvg run
+                # Ground Truth LOO comparison (RQ3): only for runs the reference was built for
                 ref_coalition_path = Path("reference/coalition_recall_seeds.npy")
-                cur_agg_str = str(cur_meta.get("aggregation") or cur_meta.get("agg") or "").lower()
-                cur_atk_val = cur_meta.get("attack_client") if "attack_client" in cur_meta else cur_meta.get("attack")
-                is_clean_fedavg = (
-                    ("fedavg" in cur_agg_str or ("fedavg" in selected_run.lower() and "trimmed" not in selected_run.lower() and "krum" not in selected_run.lower()))
-                    and "trimmed" not in cur_agg_str
-                    and "krum" not in cur_agg_str
-                    and (cur_atk_val is None or str(cur_atk_val).lower() in ["none", "-1", "null", ""])
-                    and ("atk0" not in selected_run and "atk_0" not in selected_run)
-                )
-
+                is_clean_fedavg = cu.is_clean_fedavg(cur_meta, selected_run)
                 is_full_coalition = not cur_meta.get("excluded_clients")   # the reference compares against the full federation
                 if ref_coalition_path.exists() and len(target_ks) == 1 and is_clean_fedavg and is_full_coalition:
                     tgt = target_ks[0]
+                    costs = prev_result["class_costs"]
                     try:
                         V_seeds = np.load(ref_coalition_path)  # (64, 20, 8)
                         full_v = V_seeds[63].mean(0)
                         loo_v = V_seeds[63 ^ (1 << tgt)].mean(0)
                         loo_costs = full_v - loo_v
-                        
+
                         with st.expander(f"🔬 RQ3 Analizi: Merkez {tgt} İçin Önizleme vs Gerçek Yeniden Eğitim (Ground Truth LOO)", expanded=False):
                             st.caption(
                                 "Şevval'in 20 tohum üzerinden baştan eğittiği tam koalisyon verisi (Ground Truth LOO) ile "
-                                "konsolun tek turluk hızlı ağırlık önizlemesini yan yana kıyaslayın (Yalnızca saldırısız FedAvg referansı)."
+                                "konsolun tek turluk hızlı ağırlık önizlemesini yan yana kıyaslayın (Yalnızca saldırısız, DP'siz, tam veri FedAvg referansı)."
                             )
                             comp_rows = []
                             for c_idx, c_name in enumerate(CLASS_NAMES):
@@ -790,42 +932,93 @@ with tab3:
                                 color_discrete_map={"Konsol Önizlemesi (Tek Tur)": "#1E88E5", "Gerçek Yeniden Eğitim (Ground Truth LOO)": "#FF8F00"}
                             )
                             fig_rq3.update_layout(height=340)
-                            st.plotly_chart(fig_rq3, use_container_width=True)
+                            st.plotly_chart(fig_rq3, width="stretch")
                             st.caption("📌 **Dikkat:** DF (recall ~0.03), SCC (~0.06) ve AK (~0.17) FedAvg tarafından zayıf öğrenildiği için bu sınıfların Shapley değerleri tohum varyansı içindedir.")
                     except Exception:
                         pass
 
-                # Karar Alma Paneli
-                st.markdown("### ⚖️ Operatör Kararı ve Denetim Kaydı")
-                st.caption("Vereceğiniz karar, sınıf bazlı gerekçesiyle birlikte sistem denetim izine (Audit Trail) kalıcı olarak işlenecektir.")
+            # ── Re-admission preview (shadow centers) ───────────────────
+            else:
+                st.markdown(f"### ↩️ Geri Alma Önizlemesi — {target_str}")
+                st.info("""
+                ℹ️ **Metodolojik Not (Gölge Mod):** Karantinadaki merkez yerel eğitimine devam eder ve güncellemesini yazar, ama global modele girmez.
+                Geri alma önizlemesi bu güncellemeyi mevcut turda toplama ekler (yeniden eğitim yok).
+                20 seed ortalamasında yeniden eğitimle 8 sınıf korelasyonu r = 0.62–0.98; tek koşuda ortalama 0.36–0.92, en kötü seed'lerde negatif.
+                Önizleme etkinin büyüklüğünü küçük tahmin eder (ör. c1'de VASC: önizleme +5, yeniden eğitim +16 puan).
+                """)
+                h1, h2 = st.columns(2)
+                h1.metric("Mevcut (karantinalı) dengeli doğruluk", f"{prev_result['current_balanced_acc']:.1%}")
+                h2.metric("Geri alınırsa (önizleme)", f"{prev_result['readmitted_balanced_acc']:.1%}",
+                          delta=f"{prev_result['bal_acc_gain'] * 100:+.1f} puan")
 
-                col_dec1, col_dec2 = st.columns([2, 1])
-                default_retain_note = "Model katkısı ve azınlık sınıfları koruma amacıyla federasyonda tutuldu (İstisna uygulandı)."
-                default_exclude_note = "Model kararlılığı ve sınıf başarım dengesi gözetilerek dışlama onaylandı."
-                
-                with col_dec1:
-                    op_note = st.text_input("Karar Gerekçesi / Operatör Notu:", value=default_exclude_note)
-                with col_dec2:
-                    st.write("")
-                    st.write("")
-                    prev_summary = {
-                        "explanation": expl,
-                        "rare_cost_str": f"DF: {costs[5]:+.1%}, VASC: {costs[6]:+.1%}",
-                        "bal_acc_delta": f"{prev_result['bal_acc_delta']:+.1%}"
-                    }
+                if prev_result["stale"]:
+                    past = [audit_log.last_decision(selected_run, k, ("QUARANTINED", "EXCLUDED")) for k in sel_shadow]
+                    past_txt = "; ".join(f"Center {r['client_id']}: tur {r['round']} ({r['decision']})"
+                                         for r in past if r)
+                    st.error(
+                        f"⏳ **KARAR ESKİDİ:** {target_str} karantinada, ancak bu turda geri alınırsa dengeli doğruluk "
+                        f"**{prev_result['bal_acc_gain'] * 100:+.1f} puan** artıyor "
+                        f"(eşik: +{preview.STALE_BAL_GAIN * 100:.0f} puan). Karantina gerekçesini yeniden değerlendirin."
+                        + (f"  \nKayıtlı karar: {past_txt}." if past_txt else "")
+                        + "  \n_Tek koşu sinyalidir; yön güvenilir, büyüklük küçük tahmin edilir._"
+                    )
+                else:
+                    st.success(
+                        f"🔒 Karantina kararı bu turdaki önizlemeyle çelişmiyor: {prev_result['explanation']} "
+                        f"(\"Karar Eskidi\" eşiği: +{preview.STALE_BAL_GAIN * 100:.0f} puan)."
+                    )
+                ranking_table(ranking, target_ks, mode)
+                class_detail_expander(prev_result["gain_recalls"],
+                                      f"{target_str} geri alınırsa sınıf başına recall değişimi",
+                                      "Recall değişimi (puan)")
 
-                    b_col1, b_col2 = st.columns(2)
-                    with b_col1:
-                        if st.button("🚫 DIŞLA", use_container_width=True):
-                            for k_id in target_ks:
-                                audit_log.log_decision(selected_run, selected_round, k_id, "EXCLUDED", op_note, prev_summary)
-                            st.success(f"{target_str} dışlandı ve denetim kaydına yazıldı!")
-                    with b_col2:
-                        if st.button("✅ FEDERASYONDA TUT", use_container_width=True):
-                            note_to_save = default_retain_note if op_note == default_exclude_note else op_note
-                            for k_id in target_ks:
-                                audit_log.log_decision(selected_run, selected_round, k_id, "RETAINED", note_to_save, prev_summary)
-                            st.success(f"{target_str} için istisna tanımlandı ve federasyonda tutuldu!")
+            # ── Operator decision and audit record ──────────────────────
+            st.markdown("### ⚖️ Operatör Kararı ve Denetim Kaydı")
+            st.caption("Vereceğiniz karar, önizleme özetiyle birlikte sistem denetim izine (Audit Trail) kalıcı olarak işlenecektir.")
+
+            ranked_ids = [r["client"] for r in ranking]
+            rank_txt = ", ".join(f"{ranked_ids.index(k) + 1}/{len(ranked_ids)}" for k in target_ks if k in ranked_ids)
+            if mode == "exclusion":
+                bal_change, direction = prev_result["bal_acc_delta"], prev_result["bal_acc_direction"]
+                summary_str = (f"Dışlama önizlemesi: dengeli doğruluk {DIRECTION_TEXT[direction]} "
+                               f"({bal_change * 100:+.1f} puan); sıralama {rank_txt}")
+                primary = ("🚫 DIŞLA", "EXCLUDED",
+                           "Model kararlılığı ve dengeli doğruluk yönü gözetilerek dışlama onaylandı.")
+                secondary = ("✅ FEDERASYONDA TUT", "RETAINED",
+                             "Önizleme dışlamanın dengeli doğruluğa katkısını desteklemiyor; merkez federasyonda tutuldu.")
+            else:
+                bal_change, direction = prev_result["bal_acc_gain"], prev_result["gain_direction"]
+                summary_str = (f"Geri alma önizlemesi: dengeli doğruluk {DIRECTION_TEXT[direction]} "
+                               f"({bal_change * 100:+.1f} puan); sıralama {rank_txt}"
+                               + ("; KARAR ESKİDİ" if prev_result["stale"] else ""))
+                primary = ("↩️ GERİ AL", "RE-ADMITTED",
+                           "Gölge mod önizlemesi geri almanın dengeli doğruluğu artırdığını gösterdi; merkez federasyona geri alındı.")
+                secondary = ("🔒 KARANTİNADA TUT", "QUARANTINED",
+                             "Geri alma önizlemesi belirgin bir kazanç göstermiyor; karantina sürdürüldü.")
+            prev_summary = {
+                "mode": mode,
+                "explanation": prev_result["explanation"],
+                "bal_acc_delta": f"{bal_change:+.1%}",
+                "bal_acc_change": float(bal_change),
+                "direction": direction,
+                "rank": rank_txt,
+                "stale": bool(prev_result.get("stale", False)),
+                "summary_str": summary_str,
+            }
+
+            op_note = st.text_input("Karar Gerekçesi / Operatör Notu:", value=primary[2], key=f"note_{mode}")
+            b_col1, b_col2 = st.columns(2)
+            with b_col1:
+                if st.button(primary[0], width="stretch", key=f"btn_primary_{mode}"):
+                    for k_id in target_ks:
+                        audit_log.log_decision(selected_run, selected_round, k_id, primary[1], op_note, prev_summary)
+                    st.success(f"{target_str}: {primary[1]} denetim kaydına yazıldı.")
+            with b_col2:
+                if st.button(secondary[0], width="stretch", key=f"btn_secondary_{mode}"):
+                    note_to_save = secondary[2] if op_note == primary[2] else op_note
+                    for k_id in target_ks:
+                        audit_log.log_decision(selected_run, selected_round, k_id, secondary[1], note_to_save, prev_summary)
+                    st.success(f"{target_str}: {secondary[1]} denetim kaydına yazıldı.")
 
         # --- Shapley Ground Truth Referansı (Şevval'in 64 Koalisyonluk Referansı) ---
         ref_csv_path = Path("reference/shapley_class.csv")
@@ -839,7 +1032,7 @@ with tab3:
                     if ref_csv_path.exists():
                         st.markdown("**Sınıf Bazlı Shapley Tablosu:**")
                         df_shapley = pd.read_csv(ref_csv_path)
-                        st.dataframe(df_shapley, use_container_width=True)
+                        st.dataframe(df_shapley, width="stretch")
                 with r_col2:
                     if ref_img_path.exists():
                         st.markdown("**Shapley Katkı Isı Haritası (Heatmap):**")
@@ -847,21 +1040,95 @@ with tab3:
 
 
 # ── TAB 4: Defense comparison ───────────────────────────────────────────────
+def load_last_round(run_id: str):
+    """Last round log of a run, read without loading the earlier rounds."""
+    files = list((RUNS_DIR / run_id).glob("round_*.json"))
+    if not files:
+        return None
+    last = max(files, key=lambda p: int(p.stem.split("_")[1]))
+    try:
+        return json.loads(last.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
 with tab4:
     st.subheader("⚖️ Koşum & Savunma Karşılaştırması (RQ1)")
+
+    real_runs_list = [r for r in available_runs if not is_synthetic_run(r)]
+    grid_rows = []
+    for r_name in real_runs_list:
+        last_round = load_last_round(r_name)
+        if last_round and cu.is_grid_run(last_round.get("meta", {})):
+            grid_rows.append(cu.grid_row(r_name, last_round))
+    grid_rows = cu.dedupe_grid(grid_rows)
+
+    # ── Constraint filter over the rule x epsilon grid ─────────────────────
+    st.markdown("#### 🎯 Kısıt Filtresi (kural × ε)")
+    st.caption("Saldırısız, tam koalisyonlu koşulardan kısıtlarınıza uyanları süzer. Öneri motoru değildir: "
+               "sıralama yapmaz, koşular sabit kural / ε sırasıyla listelenir.")
+    if not grid_rows:
+        st.info("Kural × ε koşusu bulunamadı. Üretmek için: "
+                "`python engine.py --agg {fedavg|trimmed|krum} --rounds 15 --seed 0 [--dp-eps {8|3}]`")
+    else:
+        f_col1, f_col2 = st.columns(2)
+        with f_col1:
+            min_rare = st.slider("Minimum nadir sınıf recall'u (DF & VASC ortalaması):",
+                                 0.0, 0.5, 0.10, 0.01, format="%.2f")
+        with f_col2:
+            eps_choices = sorted({row["eps"] for row in grid_rows} | {math.inf})
+            max_eps = st.select_slider("Maksimum ε (küçük = daha güçlü gizlilik):", options=eps_choices,
+                                       value=math.inf, format_func=cu.eps_label)
+        filtered = cu.apply_constraints(grid_rows, min_rare, max_eps)
+        n_pass = sum(r["passes"] for r in filtered)
+
+        def verdict(r):
+            if r["passes"]:
+                return "✅ Uygun"
+            reasons = []
+            if not r["ok_rare"]:
+                reasons.append("nadir recall düşük")
+            if not r["ok_eps"]:
+                reasons.append("ε büyük")
+            return "❌ " + ", ".join(reasons)
+
+        df_filter = pd.DataFrame([{
+            "Kural": r["agg"].upper(),
+            "ε": cu.eps_label(r["eps"]),
+            "Seed": r["seed"],
+            "Tur": r["rounds"],
+            "Dengeli Doğruluk": f"{r['bal_acc']:.1%}",
+            "DF": f"{r['DF']:.1%}",
+            "VASC": f"{r['VASC']:.1%}",
+            "Nadir Ort.": f"{r['rare_recall']:.1%}",
+            "Durum": verdict(r),
+            "Koşum": r["run"],
+        } for r in filtered])
+        only_pass = st.toggle("Yalnızca kısıtlara uyanları göster", value=False)
+        if only_pass:
+            df_filter = df_filter[df_filter["Durum"].str.startswith("✅")]
+        st.dataframe(df_filter, hide_index=True, width="stretch")
+        st.caption(f"{len(filtered)} koşudan {n_pass} tanesi kısıtları sağlıyor. Değerler son turdan, tek seed; "
+                   "20 seed ortalamaları için `docs/experiments/` raporlarına bakın. "
+                   "ε nominal bir değerdir (bkz. Tab 2).")
+
+    st.divider()
+    st.markdown("#### Son Tur Sınıf Başarım Kıyaslaması")
     st.markdown("Farklı savunma kurallarını veya dışlama senaryolarını yan yana karşılaştırın.")
 
-    real_runs_list   = [r for r in available_runs if not is_synthetic_run(r)]
-    candidate_pool   = real_runs_list if len(real_runs_list) >= 2 else available_runs
+    candidate_pool = real_runs_list if len(real_runs_list) >= 2 else available_runs
 
-    # Auto-select one clean run per defense rule
+    # Auto-select one clean, non-DP run per defense rule; fall back to name matching
     triad = []
     for def_rule in ["fedavg", "trimmed", "krum"]:
-        match = next(
-            (r for r in candidate_pool
-             if def_rule in r.lower() and ("clean" in r.lower() or "atknone" in r.lower())),
-            None
-        )
+        match = next((g["run"] for g in grid_rows
+                      if g["agg"] == def_rule and not math.isfinite(g["eps"]) and g["run"] in candidate_pool), None)
+        if not match:
+            match = next(
+                (r for r in candidate_pool
+                 if def_rule in r.lower() and ("clean" in r.lower() or "atknone" in r.lower())),
+                None
+            )
         if not match:
             match = next((r for r in candidate_pool if def_rule in r.lower()), None)
         if match and match not in triad:
@@ -880,12 +1147,12 @@ with tab4:
     if len(runs_to_compare) >= 2:
         comp_data = []
         for r_name in runs_to_compare:
-            r_rounds = load_run_rounds(r_name)
-            if r_rounds:
-                last_r    = r_rounds[-1]
+            last_r = load_last_round(r_name)
+            if last_r:
                 rec       = last_r["global_class_recall"]
-                agg_type  = last_r.get("meta", {}).get("aggregation", r_name).upper()
-                exc_list  = last_r.get("meta", {}).get("excluded_clients", [])
+                r_meta    = last_r.get("meta", {})
+                agg_type  = (cu.run_agg(r_meta, r_name) or r_name).upper()
+                exc_list  = r_meta.get("excluded_clients", [])
                 label_sfx = f" (Dışlanan: C{','.join(map(str, exc_list))})" if exc_list else ""
 
                 for c_idx, val in enumerate(rec):
@@ -907,11 +1174,9 @@ with tab4:
         fig_comp.update_layout(yaxis_range=[0, 1.0], height=420)
         st.plotly_chart(fig_comp, width="stretch")
 
-        st.info("""
-💡 **Gözlem:**  
-Nadir sınıfları (DF ve VASC) taşıyan Center 2 dışlandığında veya Trimmed Mean/Krum bu merkezi kırptığında,  
-diğer sınıflar yüksek kalmaya devam etse de nadir sınıfların teşhis oranı dramatik biçimde düşmektedir.
-""")
+        st.caption("💡 Grafik, seçili koşuların son tur değerlerini gösterir (tek seed); nadir sınıflar (DF, VASC) "
+                   "taralıdır. Kural, DP ve dışlama etkisine dair yorum için 20 seed sonuçlarına "
+                   "(`docs/experiments/`) bakın.")
     else:
         st.warning("Karşılaştırma için lütfen en az iki koşum seçin.")
 
@@ -932,4 +1197,4 @@ with tab5:
             mime="text/csv"
         )
     else:
-        st.info("Henüz denetim kaydı yok. 'Dışlama Önizleme' sekmesinden bir karar vererek ilk kaydı oluşturun.")
+        st.info("Henüz denetim kaydı yok. 'Dışlama / Geri Alma Önizleme' sekmesinden bir karar vererek ilk kaydı oluşturun.")
