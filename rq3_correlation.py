@@ -5,12 +5,9 @@ from scipy.stats import pearsonr, spearmanr
 CLASSES = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
 
 
-def compute_exact_loo(coalition_seeds):
-    full = coalition_seeds[:, 63, :]
-    loo = np.zeros((coalition_seeds.shape[0], 6, 8))
-    for k in range(6):
-        loo[:, k, :] = full - coalition_seeds[:, 63 ^ (1 << k), :]
-    return loo
+def compute_exact_loo(V):                     
+    full = V[63]
+    return np.stack([full - V[63 ^ (1 << k)] for k in range(6)], axis=1)   # (n_seeds, 6, 8)
 
 
 def analyze(npz_path, coalition_path):
