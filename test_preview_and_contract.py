@@ -33,8 +33,6 @@ def test_contract_round_and_update_io(tmp_path, monkeypatch):
 def test_preview_module(tmp_path, monkeypatch):
     monkeypatch.setattr(contract, "RUNS_DIR", tmp_path / "runs")
     monkeypatch.setattr(contract, "FEATURES_DIR", tmp_path / "features")
-    monkeypatch.setattr(preview, "RUNS_DIR", tmp_path / "runs")
-    monkeypatch.setattr(preview, "FEATURES_DIR", tmp_path / "features")
     
     # Generate run within tmp_path
     fake_run_generator.generate_run("test_preview_run", aggregation="trimmed", num_rounds=2, seed=42)
