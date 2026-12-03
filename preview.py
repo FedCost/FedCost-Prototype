@@ -1,257 +1,308 @@
-"""Exclusion preview module (preview.py).
-Re-aggregates updates without a target client and predicts class-level recall impact
-at decision time without retraining, conforming to contract.py.
+"""Exclusion / re-admission preview module (preview.py).
+Re-aggregates saved client updates of one round with or without target clients and evaluates the
+counterfactual model at decision time, without retraining, conforming to contract.py.
+
+Two directions:
+  - exclusion preview: an active center leaves the current global model (preview_exclusion)
+  - re-admission preview: a quarantined (shadow) center rejoins it (preview_readmission)
+
+What the console should present: the direction of balanced accuracy and the ranking of centers.
+Per-class amounts are not reliable enough to be promised (see docs/experiments, RQ3).
 """
 
-from pathlib import Path
+import json
+from functools import lru_cache
+
 import numpy as np
-from contract import (
-    N_CLIENTS, N_CLASSES, FEAT_DIM, CLASS_NAMES,
-    load_update, load_features, FEATURES_DIR, RUNS_DIR
-)
 
-def evaluate_linear_model(W, X, y):
-    """
-    Evaluate a linear head W on feature matrix X and labels y.
-    W shape: (FEAT_DIM + 1, N_CLASSES) where last row is bias.
-    """
-    weights = W[:-1, :]  # (1280, 8)
-    bias = W[-1, :]      # (8,)
-    logits = X @ weights + bias  # (N, 8)
-    preds = np.argmax(logits, axis=1)
+import contract
+import engine
+from contract import N_CLIENTS, N_CLASSES, CLASS_NAMES, load_update, load_features
 
-    recalls = np.zeros(N_CLASSES, dtype=float)
-    for c in range(N_CLASSES):
-        mask = (y == c)
-        total_c = np.sum(mask)
-        if total_c > 0:
-            recalls[c] = float(np.sum((preds == c) & mask) / total_c)
-        else:
-            recalls[c] = 0.0
-
-    return recalls, float(np.mean(recalls))
-
-def aggregate_updates(updates, sizes=None, rule="fedavg"):
-    """
-    Aggregate a list of weight matrices W_k.
-    updates: list of (1281, 8) numpy arrays.
-    sizes: optional list of dataset sample counts.
-    rule: 'fedavg' | 'trimmed' | 'krum'
-    """
-    if not updates:
-        raise ValueError("Updates list cannot be empty")
-    
-    n = len(updates)
-    if n == 1:
-        return updates[0]
-        
-    stack = np.stack(updates, axis=0)  # (n, 1281, 8)
-
-    if rule == "fedavg":
-        if sizes is not None and sum(sizes) > 0:
-            if len(sizes) != n:
-                sizes = list(sizes)[:n] if len(sizes) > n else list(sizes) + [1] * (n - len(sizes))
-            weights = np.array(sizes, dtype=float) / sum(sizes)
-            # Weighted average across axis 0
-            return np.tensordot(weights, stack, axes=(0, 0))
-        return np.mean(stack, axis=0)
-
-    elif rule == "trimmed":
-        # Coordinate-wise trimmed mean: drop min and max if n >= 3
-        if n >= 3:
-            # Sort along client axis
-            sorted_stack = np.sort(stack, axis=0)
-            # Trim top 1 and bottom 1
-            return np.mean(sorted_stack[1:-1, :, :], axis=0)
-        return np.mean(stack, axis=0)
-
-    elif rule == "krum":
-        # Select single client minimizing sum of squared distances to closest (n-2) peers
-        flat = stack.reshape(n, -1)  # (n, 1281*8)
-        # Compute pairwise distance matrix
-        dists = np.zeros((n, n))
-        for i in range(n):
-            for j in range(i + 1, n):
-                d = np.sum((flat[i] - flat[j]) ** 2)
-                dists[i, j] = dists[j, i] = d
-        
-        m = max(1, n - 2)
-        scores = []
-        for i in range(n):
-            sorted_d = np.sort(dists[i])
-            scores.append(np.sum(sorted_d[1:m+1]))
-        
-        best_idx = int(np.argmin(scores))
-        return updates[best_idx]
-
-    else:
-        return np.mean(stack, axis=0)
-
-# Real Fed-ISIC2019 center training dataset sample counts (Center 0 to 5)
+# Real Fed-ISIC2019 center training dataset sample counts (Center 0 to 5); fallback when meta has none
 DEFAULT_CLIENT_SIZES = [9930, 3163, 2691, 1807, 655, 351]
 
-def preview_exclusion(run_id, round_t, excluded_clients, rule="fedavg", client_sizes=None):
-    """
-    Calculates the counterfactual preview of excluding one or more clients from the federation.
-    excluded_clients: int or list/set of ints
-    
-    Returns:
-      dict with:
-        - full_recalls: per-class recall with all clients
-        - preview_recalls: predicted per-class recall without excluded_clients
-        - delta_recalls: preview_recalls - full_recalls (negative means loss)
-        - class_costs: full_recalls - preview_recalls (positive means positive cost/loss)
-        - explanation: neutral factual summary of balanced accuracy and class changes
-        - worst_class, worst_delta: class with the greatest drop
-        - best_class, best_delta: class with the greatest gain
-    """
-    if isinstance(excluded_clients, (int, np.integer)):
-        excluded_list = [int(excluded_clients)]
-    else:
-        excluded_list = [int(k) for k in excluded_clients]
+# Balanced-accuracy changes smaller than this are reported as "no clear change" (0.5 points)
+DIRECTION_EPS = 0.005
+# Re-admission gain in balanced accuracy at or above which a quarantine decision is flagged as stale.
+# Single-run preview noise on balanced accuracy is ~0.004-0.013 (docs/experiments, 20 seeds), so a
+# smaller gain is not distinguishable from seed noise.
+STALE_BAL_GAIN = 0.01
 
-    # Check round telemetry to discover client_sizes if not explicitly provided
-    round_file = RUNS_DIR / run_id / f"round_{round_t}.json"
-    round_meta = {}
-    round_json_data = None
+LOW_CONFIDENCE_CLASSES = ["DF", "SCC", "AK"]
+
+
+def evaluate_linear_model(W, X, y):
+    """Evaluate a linear head W (FEAT_DIM + 1, N_CLASSES; last row is bias) on X, y.
+    Same convention as engine.class_recall: a class absent from y gets NaN and is skipped in the mean."""
+    preds = np.argmax(X @ W[:-1, :] + W[-1, :], axis=1)
+    recalls = np.full(N_CLASSES, np.nan)
+    for c in range(N_CLASSES):
+        mask = y == c
+        if mask.any():
+            recalls[c] = float(np.mean(preds[mask] == c))
+    return recalls, float(np.nanmean(recalls))
+
+
+def aggregate_updates(updates, sizes=None, rule="fedavg"):
+    """Aggregate client weight matrices with the engine's own rule, so a re-aggregation of all
+    participating updates reproduces the engine's global model (same Trimmed beta, same Krum f)."""
+    if not updates:
+        raise ValueError("Updates list cannot be empty")
+    if rule not in engine.AGG:
+        raise ValueError(f"Unknown aggregation rule '{rule}', expected one of {sorted(engine.AGG)}")
+    if len(updates) == 1:
+        return updates[0]
+    if sizes is None or len(sizes) != len(updates):
+        sizes = [1] * len(updates)
+    new_global, _info = engine.AGG[rule](updates, list(sizes))
+    return new_global
+
+
+# ---------- Evaluation set ----------
+def _test_files():
+    return [contract.FEATURES_DIR / f"center_{k}_test.npz" for k in range(N_CLIENTS)]
+
+
+@lru_cache(maxsize=4)
+def _cached_eval_set(key):
+    X, y = zip(*(load_features(k, "test") for k in range(N_CLIENTS)))
+    return np.concatenate(X), np.concatenate(y)
+
+
+def load_eval_set():
+    """Global test set used to score the counterfactual models: the concatenation of all six centers'
+    test splits in center order, exactly as engine.run builds (Xg, yg). If the team ever filters the test
+    set (e.g. drops duplicate rows), the same filter must be applied here; test_preview_matches_engine
+    fails otherwise. Returns (X, y), or None if any test file is missing."""
+    files = _test_files()
+    if not all(p.exists() for p in files):
+        return None
+    key = tuple((str(p.resolve()), p.stat().st_mtime_ns) for p in files)
+    return _cached_eval_set(key)
+
+
+# ---------- Round loading ----------
+def _load_round(run_id, round_t):
+    """Returns (round_json or None, {k: W_k} for every saved update in this round)."""
+    round_file = contract.RUNS_DIR / run_id / f"round_{round_t}.json"
+    round_json = None
     if round_file.exists():
         try:
-            import json
-            round_json_data = json.loads(round_file.read_text(encoding="utf-8"))
-            round_meta = round_json_data.get("meta", {})
-        except Exception:
-            pass
-
-    if client_sizes is None:
-        client_sizes = round_meta.get("client_sizes")
-
-    all_sizes = list(client_sizes) if client_sizes is not None else list(DEFAULT_CLIENT_SIZES)
-
-    # 1. Load all client updates
-    all_updates = []
-    active_sizes = []
-    included_updates = []
-    included_sizes = []
-
+            round_json = json.loads(round_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            round_json = None
+    saved = {}
     for k in range(N_CLIENTS):
         try:
-            w_k = load_update(run_id, round_t, k)
-            all_updates.append(w_k)
-            active_sizes.append(all_sizes[k])
-            if k not in excluded_list:
-                included_updates.append(w_k)
-                included_sizes.append(all_sizes[k])
+            saved[k] = load_update(run_id, round_t, k)
         except FileNotFoundError:
-            # Update not found for this client (e.g. excluded in training)
             pass
+    return round_json, saved
 
-    if len(all_updates) == 0:
+
+def shadow_clients_of(round_json):
+    """Quarantined (shadow) centers of a round: from meta, or from the per-client 'shadow' flag."""
+    if not round_json:
+        return []
+    meta_shadow = round_json.get("meta", {}).get("shadow_clients") or []
+    flagged = [int(k) for k, c in round_json.get("clients", {}).items() if c.get("shadow")]
+    return sorted(set(int(k) for k in meta_shadow) | set(flagged))
+
+
+def _as_list(clients):
+    if isinstance(clients, (int, np.integer)):
+        return [int(clients)]
+    return [int(k) for k in clients]
+
+
+def _direction(delta):
+    if delta > DIRECTION_EPS:
+        return "up"
+    if delta < -DIRECTION_EPS:
+        return "down"
+    return "flat"
+
+
+# ---------- Core counterfactual ----------
+def _counterfactual(round_json, saved, removed, rule, all_sizes, eval_set):
+    """Scores the 'full' model (base coalition) and the 'preview' model (base minus removed).
+    Base coalition = centers with a saved update, minus shadow centers that are not being removed:
+    a shadow center is not part of the current global model, unless the question is about it."""
+    shadow = set(shadow_clients_of(round_json))
+    base = [k for k in sorted(saved) if k not in shadow or k in removed]
+    kept = [k for k in base if k not in removed]
+
+    W_full = aggregate_updates([saved[k] for k in base], [all_sizes[k] for k in base], rule)
+    W_prev = aggregate_updates([saved[k] for k in kept], [all_sizes[k] for k in kept], rule) if kept else None
+
+    if eval_set is not None:
+        X_eval, y_eval = eval_set
+        full_recalls, full_bal = evaluate_linear_model(W_full, X_eval, y_eval)
+        if W_prev is None:          # every center removed: there is no model, recall is 0 everywhere
+            prev_recalls, prev_bal = np.zeros(N_CLASSES), 0.0
+        else:
+            prev_recalls, prev_bal = evaluate_linear_model(W_prev, X_eval, y_eval)
+        return base, kept, full_recalls, full_bal, prev_recalls, prev_bal
+
+    # Fallback without test features: rough estimate from the round telemetry (flagged in the result)
+    if round_json is not None:
+        full_recalls = np.array(round_json.get("global_class_recall", [0.5] * N_CLASSES), dtype=float)
+    else:
+        full_recalls = np.full(N_CLASSES, 0.5)
+    full_bal = float(np.nanmean(full_recalls))
+    if not kept:
+        prev_recalls = np.zeros(N_CLASSES)
+    else:
+        penalty = np.zeros(N_CLASSES)
+        for k in removed:
+            c_rec = (round_json or {}).get("clients", {}).get(str(k), {}).get("class_recall", full_recalls)
+            c_rec = np.nan_to_num(np.array(c_rec, dtype=float), nan=0.0)
+            penalty += np.maximum(0, c_rec - full_recalls) * 0.35
+        if len(removed) > 1:
+            penalty += len(removed) / N_CLIENTS * 0.15
+        prev_recalls = np.clip(full_recalls - penalty, 0.01, 1.0)
+    prev_bal = float(np.nanmean(prev_recalls))
+    return base, kept, full_recalls, full_bal, prev_recalls, prev_bal
+
+
+def _resolve_sizes(round_json, client_sizes):
+    if client_sizes is None and round_json is not None:
+        client_sizes = round_json.get("meta", {}).get("client_sizes")
+    return list(client_sizes) if client_sizes is not None else list(DEFAULT_CLIENT_SIZES)
+
+
+def _exclusion_explanation(n_kept, bal_delta):
+    if n_kept == 0:
+        return "Tüm merkezler dışlandığı için model oluşmadı; dengeli doğruluk %0'a düşer."
+    d = _direction(bal_delta)
+    pts = f"{bal_delta * 100:+.1f} puan"
+    if d == "up":
+        return f"Dışlanırsa dengeli doğruluk ARTAR ({pts})."
+    if d == "down":
+        return f"Dışlanırsa dengeli doğruluk DÜŞER ({pts})."
+    return f"Dışlanırsa dengeli doğrulukta belirgin bir değişiklik yok ({pts})."
+
+
+def preview_exclusion(run_id, round_t, excluded_clients, rule="fedavg", client_sizes=None):
+    """Counterfactual preview of removing one or more centers from round_t's global model.
+
+    full_*    : base coalition (centers in the current global model; a shadow center only if targeted)
+    preview_* : base coalition without excluded_clients
+    For a shadow target this is the reverse question; full - preview is then the re-admission gain
+    (see preview_readmission, scripts/lifecycle_sim.py).
+    """
+    excluded_list = _as_list(excluded_clients)
+    round_json, saved = _load_round(run_id, round_t)
+    if not saved:
         raise FileNotFoundError(f"No updates found for run '{run_id}', round {round_t}")
+    all_sizes = _resolve_sizes(round_json, client_sizes)
+    eval_set = load_eval_set()
 
-    # 2. Re-aggregate full model and counterfactual (preview) model
-    W_full = aggregate_updates(all_updates, sizes=active_sizes, rule=rule)
-    if included_updates:
-        W_preview = aggregate_updates(included_updates, sizes=included_sizes, rule=rule)
-    else:
-        # If all clients excluded, return zero weights
-        W_preview = np.zeros_like(W_full)
-
-    # 3. Evaluate models on validation features if available
-    has_features = False
-    all_X = []
-    all_y = []
-    for k in range(N_CLIENTS):
-        feat_path = FEATURES_DIR / f"center_{k}_test.npz"
-        if feat_path.exists():
-            X_k, y_k = load_features(k, "test")
-            all_X.append(X_k)
-            all_y.append(y_k)
-
-    if len(all_X) > 0:
-        has_features = True
-        X_eval = np.concatenate(all_X, axis=0)
-        y_eval = np.concatenate(all_y, axis=0)
-        full_recalls, full_bal_acc = evaluate_linear_model(W_full, X_eval, y_eval)
-        if len(included_updates) == 0:
-            # Tüm merkezler dışlandığında model yok; doğrudan %0 başarım
-            prev_recalls = np.zeros(N_CLASSES, dtype=float)
-            prev_bal_acc = 0.0
-        else:
-            prev_recalls, prev_bal_acc = evaluate_linear_model(W_preview, X_eval, y_eval)
-    else:
-        # Fallback: estimate impact analytically from saved round telemetry
-        if round_json_data is not None:
-            data = round_json_data
-            full_recalls = np.array(data.get("global_class_recall", [0.5]*N_CLASSES))
-            full_bal_acc = float(np.mean(full_recalls))
-            
-            if len(included_updates) == 0:
-                prev_recalls = np.zeros(N_CLASSES, dtype=float)
-                prev_bal_acc = 0.0
-            else:
-                # Aggregate client penalties for all excluded clients
-                total_penalty = np.zeros(N_CLASSES, dtype=float)
-                for ex_k in excluded_list:
-                    client_data = data.get("clients", {}).get(str(ex_k), {})
-                    c_recalls = np.array(client_data.get("class_recall", full_recalls))
-                    total_penalty += np.maximum(0, (c_recalls - full_recalls)) * 0.35
-                
-                if len(excluded_list) > 1:
-                    frac_excluded = len(excluded_list) / N_CLIENTS
-                    total_penalty += frac_excluded * 0.15
-
-                prev_recalls = np.clip(full_recalls - total_penalty, 0.01, 1.0)
-                prev_bal_acc = float(np.mean(prev_recalls))
-        else:
-            full_recalls = np.full(N_CLASSES, 0.5)
-            prev_recalls = np.zeros(N_CLASSES) if len(included_updates) == 0 else np.full(N_CLASSES, 0.5)
-            full_bal_acc = 0.5
-            prev_bal_acc = 0.0 if len(included_updates) == 0 else 0.5
+    base, kept, full_recalls, full_bal, prev_recalls, prev_bal = _counterfactual(
+        round_json, saved, set(excluded_list), rule, all_sizes, eval_set)
 
     delta_recalls = prev_recalls - full_recalls
-    class_costs = -delta_recalls  # Positive cost = performance dropped when excluded
-    bal_acc_delta = prev_bal_acc - full_bal_acc
+    class_costs = -delta_recalls          # positive = recall lost when excluded
+    bal_acc_delta = prev_bal - full_bal
 
-    # 4. Neutral, objective factual summary (no diagnostic labels)
-    worst_idx = int(np.argmin(delta_recalls))
-    worst_delta = float(delta_recalls[worst_idx])
-    worst_cls = CLASS_NAMES[worst_idx]
-
-    best_idx = int(np.argmax(delta_recalls))
-    best_delta = float(delta_recalls[best_idx])
-    best_cls = CLASS_NAMES[best_idx]
-
-    bal_pct = f"{bal_acc_delta:+.1%}"
-    if len(included_updates) == 0:
-        explanation = f"Tüm merkezler dışlandığı için model oluşmadı; dengeli doğruluk {bal_pct}, tüm sınıfların başarımı %0'a düştü."
-    elif worst_delta < -0.005:
-        explanation = f"Dışlanırsa dengeli doğruluk {bal_pct}, en büyük kayıp {worst_cls} {worst_delta:+.1%}"
-    else:
-        explanation = f"Dışlanırsa dengeli doğruluk {bal_pct}, belirgin bir sınıf kaybı yok"
-
-    if len(included_updates) > 0 and best_delta > 0.01 and best_idx != worst_idx:
-        explanation += f", en yüksek kazanç {best_cls} {best_delta:+.1%}"
-    explanation += "."
+    worst_idx = int(np.nanargmin(delta_recalls)) if not np.all(np.isnan(delta_recalls)) else 0
+    best_idx = int(np.nanargmax(delta_recalls)) if not np.all(np.isnan(delta_recalls)) else 0
 
     return {
         "run_id": run_id,
         "round": round_t,
         "excluded_clients": excluded_list,
+        "missing_clients": [k for k in excluded_list if k not in saved],
+        "base_clients": base,
+        "kept_clients": kept,
         "rule": rule,
         "client_sizes": all_sizes,
-        "has_real_features": has_features,
+        "has_real_features": eval_set is not None,
         "full_recalls": full_recalls.tolist(),
         "preview_recalls": prev_recalls.tolist(),
         "delta_recalls": delta_recalls.tolist(),
         "class_costs": class_costs.tolist(),
-        "full_balanced_acc": full_bal_acc,
-        "preview_balanced_acc": prev_bal_acc,
+        "full_balanced_acc": full_bal,
+        "preview_balanced_acc": prev_bal,
         "bal_acc_delta": bal_acc_delta,
-        "explanation": explanation,
-        "worst_class": worst_cls,
-        "worst_delta": worst_delta,
-        "best_class": best_cls,
-        "best_delta": best_delta,
+        "bal_acc_direction": _direction(bal_acc_delta) if kept else "down",
+        "explanation": _exclusion_explanation(len(kept), bal_acc_delta),
+        "worst_class": CLASS_NAMES[worst_idx],
+        "worst_delta": float(delta_recalls[worst_idx]),
+        "best_class": CLASS_NAMES[best_idx],
+        "best_delta": float(delta_recalls[best_idx]),
         "class_names": CLASS_NAMES,
-        "low_confidence_classes": ["DF", "SCC", "AK"]
+        "low_confidence_classes": LOW_CONFIDENCE_CLASSES,
     }
+
+
+def preview_readmission(run_id, round_t, shadow_targets, rule="fedavg", client_sizes=None):
+    """Reverse preview for quarantined (shadow) centers: what changes if they rejoin the global model.
+    gain = full - preview (re-admitted model minus current quarantined model); positive = gained.
+    Sets 'stale' when the balanced-accuracy gain reaches STALE_BAL_GAIN, i.e. the evidence now points
+    against keeping the quarantine."""
+    targets = _as_list(shadow_targets)
+    round_json, _ = _load_round(run_id, round_t)
+    shadow = set(shadow_clients_of(round_json))
+    not_shadow = [k for k in targets if k not in shadow]
+    if not_shadow:
+        raise ValueError(f"Centers {not_shadow} are not quarantined (shadow) in run '{run_id}', round {round_t}")
+
+    res = preview_exclusion(run_id, round_t, targets, rule=rule, client_sizes=client_sizes)
+    if res["missing_clients"]:
+        raise FileNotFoundError(f"No shadow update saved for centers {res['missing_clients']} in round {round_t}")
+
+    current = np.array(res["preview_recalls"], dtype=float)
+    readmitted = np.array(res["full_recalls"], dtype=float)
+    bal_gain = res["full_balanced_acc"] - res["preview_balanced_acc"]
+    direction = _direction(bal_gain)
+    pts = f"{bal_gain * 100:+.1f} puan"
+    if direction == "up":
+        expl = f"Geri alınırsa dengeli doğruluk ARTAR ({pts})."
+    elif direction == "down":
+        expl = f"Geri alınırsa dengeli doğruluk DÜŞER ({pts})."
+    else:
+        expl = f"Geri alınırsa dengeli doğrulukta belirgin bir değişiklik yok ({pts})."
+
+    res.update({
+        "shadow_targets": targets,
+        "current_recalls": current.tolist(),
+        "readmitted_recalls": readmitted.tolist(),
+        "gain_recalls": (readmitted - current).tolist(),
+        "current_balanced_acc": res["preview_balanced_acc"],
+        "readmitted_balanced_acc": res["full_balanced_acc"],
+        "bal_acc_gain": bal_gain,
+        "gain_direction": direction,
+        "stale": bool(bal_gain >= STALE_BAL_GAIN),
+        "explanation": expl,
+    })
+    return res
+
+
+def rank_centers(run_id, round_t, rule="fedavg", client_sizes=None, mode="exclusion"):
+    """Ranks centers by the balanced-accuracy change of a single-center preview.
+    mode='exclusion'  : every active center, delta = bal(without k) - bal(current); highest = best to remove
+    mode='readmission': every shadow center, delta = bal(with k) - bal(current); highest = best to re-admit
+    Returns a list of {"client", "bal_delta", "direction"} sorted by bal_delta, highest first."""
+    round_json, saved = _load_round(run_id, round_t)
+    if not saved:
+        raise FileNotFoundError(f"No updates found for run '{run_id}', round {round_t}")
+    all_sizes = _resolve_sizes(round_json, client_sizes)
+    eval_set = load_eval_set()
+    shadow = set(shadow_clients_of(round_json))
+    if mode == "exclusion":
+        candidates = [k for k in sorted(saved) if k not in shadow]
+    elif mode == "readmission":
+        candidates = [k for k in sorted(saved) if k in shadow]
+    else:
+        raise ValueError(f"mode must be 'exclusion' or 'readmission', got {mode!r}")
+
+    rows = []
+    for k in candidates:
+        _, kept, _, full_bal, _, prev_bal = _counterfactual(round_json, saved, {k}, rule, all_sizes, eval_set)
+        delta = (prev_bal - full_bal) if mode == "exclusion" else (full_bal - prev_bal)
+        if mode == "exclusion" and not kept:
+            delta = -full_bal
+        rows.append({"client": k, "bal_delta": float(delta), "direction": _direction(delta)})
+    return sorted(rows, key=lambda r: r["bal_delta"], reverse=True)
