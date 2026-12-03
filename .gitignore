@@ -33,4 +33,5 @@ drive-research/
 literature_notes/
 reports/
 AGENTS.md
-.claude/SESSION_HISTORY.md
+.claude/
+.hc-reports/
