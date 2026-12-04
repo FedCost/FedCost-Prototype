@@ -1,4 +1,4 @@
-# reference/ — data track outputs (Şevval)
+# reference/ — data track outputs
 
 Reference measurements for the console. Nothing here changes `contract.py`: the Shapley files are a
 convention documented in this README, not part of the shared contract.
@@ -10,9 +10,9 @@ convention documented in this README, not part of the shared contract.
   evaluated on the **pooled test set of all 6 centers** (4650 images).
 - `v(empty set) = 0` for every class. With this choice, for each class the Shapley values of the 6 centers
   add up to the recall of the full federation.
-- Training setup (pure numpy, zero init, FedAvg weighted by client size, minibatch SGD): 15 rounds, 2 local
+- Training setup (pure numpy, zero init, FedAvg weighted by client size, minibatch SGD): 50 rounds, 2 local
   epochs, lr 0.05, batch 128, L2 1e-4. Exact values are in `coalition_meta.json`.
-  These must stay aligned with `engine.py`; if they change, the coalitions are re-run (about 14 minutes).
+  These must stay aligned with `engine.py`; if they change, the coalitions are re-run (about 90 minutes for 64 coalitions x 20 seeds at 50 rounds).
 - 20 seeds (0-19). Per-class recall varies a lot between seeds (std up to about 0.07 for BCC/BKL on the full
   federation), so everything is reported as a mean over seeds with the std next to it.
 
@@ -59,8 +59,8 @@ while the preview re-aggregates saved weights. The gap between the two is the RQ
 2. **Small test classes.** DF has 55 and VASC 52 test images, so one image is about 2 recall points.
 3. **Seed noise.** Show the std, and consider greying out cells where `low_confidence` is True.
 4. **Class order.** The Hugging Face dataset only has integer labels 0-7. The order was checked against
-   class frequencies (NV about 49%, DF and VASC about 1%), but DF vs VASC should still be confirmed against
-   the original label file.
+   class frequencies and then confirmed against the official `ISIC_2019_Training_GroundTruth.csv`
+   (`check_label_order.py`, including DF vs VASC): the crosstab is diagonal only.
 
 ## Provenance
 
