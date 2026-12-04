@@ -7,7 +7,7 @@
   "index": "bitmask over centers; bit k set <=> center k in coalition",
   "empty_coalition_value": 0.0,
   "value_function": "per-class recall of the FedAvg model on the pooled test set (all 6 centers)",
-  "rounds": 15,
+  "rounds": 50,
   "local_epochs": 2,
   "lr": 0.05,
   "batch": 128,
