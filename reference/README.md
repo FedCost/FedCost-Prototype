@@ -13,7 +13,7 @@ convention documented in this README, not part of the shared contract.
 - Training setup (pure numpy, zero init, FedAvg weighted by client size, minibatch SGD): 50 rounds, 2 local
   epochs, lr 0.05, batch 128, L2 1e-4. Exact values are in `coalition_meta.json`.
   These must stay aligned with `engine.py`; if they change, the coalitions are re-run (about 90 minutes for 64 coalitions x 20 seeds at 50 rounds).
-- 20 seeds (0-19). Per-class recall varies a lot between seeds (std up to about 0.07 for BCC/BKL on the full
+- 20 seeds (0-19). Per-class recall varies a lot between seeds (std up to about 0.06 for BKL on the full
   federation), so everything is reported as a mean over seeds with the std next to it.
 
 ## Files
@@ -54,7 +54,7 @@ while the preview re-aggregates saved weights. The gap between the two is the RQ
 
 ## Caveats the UI should respect
 
-1. **DF, SCC and AK are barely learned** by plain FedAvg (full-federation recall about 0.03, 0.06 and 0.17).
+1. **DF, SCC and AK are learned poorly** by plain FedAvg even at 50 rounds (full-federation recall about 0.16, 0.09 and 0.27).
    Their Shapley values are near zero and mostly inside the seed noise. Do not present them as precise.
 2. **Small test classes.** DF has 55 and VASC 52 test images, so one image is about 2 recall points.
 3. **Seed noise.** Show the std, and consider greying out cells where `low_confidence` is True.
