@@ -31,9 +31,8 @@ docs/FedCost_Pitch_Deck.pdf
 drive-research
 drive-research/
 literature_notes/
-reports/TASKS.md
-reports/umut_sorumluluklar.md
-reports/tez_hakimiyet_ve_okuma_plani.md
+# Local working notes (task ledger, personal plans); shared documents live in docs/
+reports/
 AGENTS.md
 .claude/
 .hc-reports/

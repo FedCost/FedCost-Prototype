@@ -1,6 +1,6 @@
 # Operatör kuralıyla karar ömrü deneyi (RQ3-Ek)
 
-> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği 15 turluk dönemlerle koşulmuştur (0–14. turlar %30 veri, ardından %50, %75 ve %100 için 15'er tur). RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile RQ3 önizleme–yeniden eğitim ve 64 koalisyonluk Shapley sonuçları (`reports/rq3_report.md`) ise 50 turdur. Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir.
+> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği 15 turluk dönemlerle koşulmuştur (0–14. turlar %30 veri, ardından %50, %75 ve %100 için 15'er tur). RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile RQ3 önizleme–yeniden eğitim ve 64 koalisyonluk Shapley sonuçları (`docs/experiments/rq3_report.md`) ise 50 turdur. Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir.
 
 > **Hangi sayıyı alıntılamalı? (3 Aralık 2026)** Bu dosya üç ayrı sonucu kronolojik sırayla taşır. Tezde ve sunumda **yalnızca en alttaki "Ayrı doğrulama bölümüyle yeniden koşu" bölümünün sayıları** kullanılmalı: sınıf eşikleri (MEL/SCC 5, BCC/AK 10, diğerleri 20), karar doğrulama parçasında, eskime testte; yalnız karantinadaki senaryoda 11 eskime, 0 yakalama. Hemen aşağıdaki "Sonuç" tablosu (20/9, 55/27) **eski, bütün sınıflarda 5 puanlık eşik setine** aittir; ortadaki sınıf eşikli tablo (2/2, 12/2) doğrulama bölümü olmadan koşulmuştur. Bu ikisi yalnızca duyarlılık ve tarihçe içindir. Tez metni: `docs/tez_karar_omru.md`.
 
@@ -47,7 +47,7 @@ Yukarıdaki FP=0 "herhangi bir sınıf" düzeyindedir. Sınıf düzeyinde:
 
 ## Sınıf bazlı eşiklerle yeniden okuma (2 Aralık 2026, ana sonuç)
 
-Eşikler sonuç görülmeden kilitlendi (`reports/gecici_esik_protokolu.md`, KİLİT bölümü): MEL ve SCC 5, BCC ve AK 10, NV, BKL, DF ve VASC 20 puan. K = 3, karar anları ve senaryolar aynı. Yeni eğitim yok; `raw.npz` yeniden okundu. Kod: `scripts/operator_rule_classtau.py`, çıktı: `results/operator_rule/classtau.txt`. Kod doğrulaması: tek eşik 5 seti yukarıdaki tabloyu birebir verdi.
+Eşikler sonuç görülmeden kilitlendi (`docs/thesis/gecici_esik_protokolu.md`, KİLİT bölümü): MEL ve SCC 5, BCC ve AK 10, NV, BKL, DF ve VASC 20 puan. K = 3, karar anları ve senaryolar aynı. Yeni eğitim yok; `raw.npz` yeniden okundu. Kod: `scripts/operator_rule_classtau.py`, çıktı: `results/operator_rule/classtau.txt`. Kod doğrulaması: tek eşik 5 seti yukarıdaki tabloyu birebir verdi.
 
 | Eşik seti | Senaryo | Geçerli dışlama | Eskiyen | Alarm | TP | FN | FP |
 |---|---|---|---|---|---|---|---|

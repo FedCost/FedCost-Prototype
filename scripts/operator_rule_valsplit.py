@@ -1,6 +1,6 @@
 """Held-out validation reading of the operator rule (run with --val-frac 0.15).
 Decision and alarm use the preview on the held-out val rows (evalset 3); staleness is judged on test (evalset 0).
-Thresholds: locked class tiers from operator_rule_classtau.py (reports/gecici_esik_protokolu.md)."""
+Thresholds: locked class tiers from operator_rule_classtau.py (docs/thesis/gecici_esik_protokolu.md)."""
 import sys
 from pathlib import Path
 

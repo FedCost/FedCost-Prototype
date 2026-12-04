@@ -1,10 +1,22 @@
 # Deney sonuçları (27 Kasım – 4 Aralık 2026)
 
-Gerçek Fed-ISIC2019 öznitelikleri, 20 seed, **50 tur** (ana RQ1/RQ2/RQ3 çıktıları `r50/` altında; 15 tur çıktıları erken eğitim rejimi referansı olarak korunmuştur). Veri ve ağırlıklar depoda değildir (CC BY-NC 4.0).
+Gerçek Fed-ISIC2019 öznitelikleri. **Ana rejim 50 tur** (3 Aralık 2026 kararı). 15 turluk sonuçlar "erken eğitim rejimi" olarak korunur ve tezde yalnızca bu adla anılır. Veri ve ağırlıklar depoda değildir (CC BY-NC 4.0); ham çıktılar `results/` altındadır (git dışı).
 
-- [RQ1/RQ2: saldırı ve DP taraması (50 tur ana sonuçlar + 15 tur erken eğitim karşılaştırması)](dp_and_attack_sweep_report.md), özet tablolar: `r50/attacks_c0_c3_summary.csv`, `r50/dp_20seeds_summary.csv`, `r50/compare_15_vs_50.txt`; canlı demo: FedAvg + `--attack 0`
-- [RQ3: dışlama önizlemesi, yeniden eğitim referansı ve naif tahminciler (50 tur ana sonuçlar + 15 tur erken eğitim karşılaştırması)](rq3_report.md), özet çıktılar: `r50/rq3/correlation.txt`, `r50/rq3/summary_metrics.csv`
-- [Karar ömrü ve gölge mod (15 tur)](lifecycle_shadow_report.md)
+**Durum etiketleri:** **Güncel** = tezde doğrudan kullanılır · **Erken rejim (15 tur)** = yalnızca karşılaştırma ya da kendi tasarımı gereği 15 tur · **Ek** = ek tablo, ana sonuç değil.
+
+| Rapor | Soru | Tur | Durum | Script | Ham çıktı |
+|---|---|---|---|---|---|
+| [Saldırı ve DP taraması](dp_and_attack_sweep_report.md) | RQ1, RQ2 | 50 (+15 kıyas) | Güncel | `scripts/sweep.py` | `results/r50/`; özetler `r50/` |
+| [Baseline'lar ve tur kararı](baselines.md) | Tur kararı | 15/50/100 | Güncel | `scripts/baselines.py` | `results/baselines/` |
+| [PR-AUC (DF, VASC)](prauc.md) | RQ1 | 50 | Ek | `scripts/prauc.py` | `results/prauc/` |
+| [Bootstrap güven aralıkları ve DF/VASC etiket sırası](bootstrap_ci.md) | RQ1, RQ2 | 15 | Erken rejim (etiket doğrulaması tur sayısından bağımsız) | `scripts/bootstrap_ci.py` | `results/bootstrap/` |
+| [RQ3 naif tahmin kıyası (15 tur)](rq3_naive.md) | RQ3 | 15 | Erken rejim; 50 tur sonucu RQ3 raporunun 3. bölümünde | `scripts/rq3_naive.py` | `results/rq3_naive/` |
+| [Flower–numpy farkı ve nominal ε](flower_vs_numpy_dp.md) | Yöntem | 15 | Güncel (açıklama tur sayısından bağımsız) | — | `runs/flwr_*` |
+| [RQ3: önizleme, 64 koalisyon referansı ve naif tahminciler](rq3_report.md) | RQ3 | 50 (+15 kıyas) | Güncel | `scripts/rq3_naive.py`; koalisyonlar `reference/` | `results/r50/rq3/`; özetler `r50/rq3/` |
+| [Karar ömrü ve gölge mod](lifecycle_shadow_report.md) | RQ3-Ek | 15 (tasarım gereği) | Güncel | `scripts/lifecycle_sim.py` | `results/lifecycle/` |
+| [Operatör kuralı ve karar ömrü](operator_rule_report.md) | RQ3-Ek | 15 (tasarım gereği) | Güncel (yalnız en alttaki ayrı doğrulama bölümü alıntılanır) | `scripts/operator_rule_*.py` | `results/operator_rule*/` |
+
+Geçersiz eski özet: [`../archive/sweep_summary_gecersiz.md`](../archive/sweep_summary_gecersiz.md) (kullanmayın).
 
 ## Yeniden üretme (50 tur — ana rejim)
 

@@ -1,5 +1,5 @@
 """Re-reads the operator-rule results with class-specific thresholds (locked 2026-12-02,
-reports/gecici_esik_protokolu.md). No new training: results/operator_rule/raw.npz only."""
+docs/thesis/gecici_esik_protokolu.md). No new training: results/operator_rule/raw.npz only."""
 import sys
 from pathlib import Path
 

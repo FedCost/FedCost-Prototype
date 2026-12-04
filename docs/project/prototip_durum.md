@@ -60,7 +60,7 @@ FedAvg, seed 0: merkez 0 dışarıda bırakıldığında dengeli doğruluk 0.370
 
 ### **Hızlı önizleme ne kadar doğru (RQ3)**
 
-Saldırısız FedAvg, son tur, 20 seed; her seed için 6 merkez × 8 sınıf karşılaştırıldı (50 tur ana rejim ve 15 tur erken eğitim rejimi; ayrıntı: `reports/rq3_report.md`):
+Saldırısız FedAvg, son tur, 20 seed; her seed için 6 merkez × 8 sınıf karşılaştırıldı (50 tur ana rejim ve 15 tur erken eğitim rejimi; ayrıntı: `docs/experiments/rq3_report.md`):
 
 | Ölçüm | Sonuç (50 tur) | Sonuç (15 tur) |
 | :---- | :---- | :---- |

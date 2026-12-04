@@ -1,6 +1,6 @@
 # FedCost — RQ3-Ek Raporu: Dönem 1 (%30) → Dönem 2 (%100) Gölge Mod ve Karar Ömrü Simülasyonu
 
-> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği dönem başına 15 turla koşulmuştur. RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile RQ3 önizleme–yeniden eğitim ve 64 koalisyonluk Shapley sonuçları (`reports/rq3_report.md`) ise 50 turdur. Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir.
+> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği dönem başına 15 turla koşulmuştur. RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile RQ3 önizleme–yeniden eğitim ve 64 koalisyonluk Shapley sonuçları (`docs/experiments/rq3_report.md`) ise 50 turdur. Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir.
 
 *Tarih: 27 Kasım 2026 · Veri: Gerçek `Fed-ISIC2019` (`features/`) · 20 seed × 15 tur · `split_seed=42` · Branch: `feat/lifecycle-shadow-mode`*
 
