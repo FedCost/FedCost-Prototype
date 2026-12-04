@@ -111,14 +111,14 @@ Büyük merkezlerde (`c0`, `c1`, `c2`) 20 seed ortalama korelasyonu yüksek kal�
 
 | Sınıf (Eğitim / Test) | **Tur 50 Önizleme Tek Koşu $r$** | **`N3` Tek Koşu $r$** | **Tur 50 Önizleme MAE** | **`N3` MAE** | **Tur 50 `20s` $r$** | **`N3` `20s` $r$** | Baskın Mekanizma |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **`MEL`** (`3.332 / 836`) | `0.656 ± 0.294` | **`0.773 ± 0.353`** | `0.0909` | **`0.0890`** | `0.937` | **`0.992`** | `c0` (`%68.4` pay) tek başına baskın (`+0.237`); `c1` negatif (`−0.067`, önizleme `−0.059`) |
+| **`MEL`** (`3.332 / 853`) | `0.656 ± 0.294` | **`0.773 ± 0.353`** | `0.0909` | **`0.0890`** | `0.937` | **`0.992`** | `c0` (`%68.4` pay) tek başına baskın (`+0.237`); `c1` negatif (`−0.067`, önizleme `−0.059`) |
 | **`NV`** (`9.084 / 2.242`) | **`0.362 ± 0.449`** | `0.110 ± 0.474` | **`0.0353`** | `0.0424` | **`0.921`** | `0.385` | `c0` `%37.0` NV tutsa da dışlanması NV'yi neredeyse düşürmez (`+0.008`), asıl kayıp `c1`'dedir (`+0.054`) |
-| **`BCC`** (`2.649 / 658`) | `0.960 ± 0.057` | **`0.980 ± 0.011`** | **`0.0724`** | `0.0854` | `0.994` | **`0.995`** | Her ikisi de `c0`'ı (`%84.8` pay, `+0.473`) yakalar; önizleme ek olarak `c1` negatifliğini (`−0.064`) bilir |
+| **`BCC`** (`2.649 / 674`) | `0.960 ± 0.057` | **`0.980 ± 0.011`** | **`0.0724`** | `0.0854` | `0.994` | **`0.995`** | Her ikisi de `c0`'ı (`%84.8` pay, `+0.473`) yakalar; önizleme ek olarak `c1` negatifliğini (`−0.064`) bilir |
 | **`AK`** (`712 / 155`) | `0.891 ± 0.122` | **`0.950 ± 0.030`** | `0.0537` | **`0.0403`** | `0.993` | **`0.997`** | `c0` (`%85.1` pay, `+0.216`) ve `c3` (`%12.1` pay, `+0.024`) doğrudan örneklem payını izler |
-| **`BKL`** (`1.950 / 500`) | **`0.471 ± 0.446`** | `−0.421 ± 0.456` | **`0.0735`** | `0.0888` | **`0.965`** | `−0.767` | **`N3` ters işaretli:** `c0` BKL'nin `%47.3`'ünü tutar (`N3 = +0.107`), ama `c0` çıkınca BKL artar (`retrain = −0.112`, önizleme `−0.119`) |
+| **`BKL`** (`1.950 / 476`) | **`0.471 ± 0.446`** | `−0.421 ± 0.456` | **`0.0735`** | `0.0888` | **`0.965`** | `−0.767` | **`N3` ters işaretli:** `c0` BKL'nin `%47.3`'ünü tutar (`N3 = +0.107`), ama `c0` çıkınca BKL artar (`retrain = −0.112`, önizleme `−0.119`) |
 | **`DF`** (`184 / 55`) | `0.187 ± 0.521` | **`0.567 ± 0.306`** | **`0.0456`** | `0.0551` | `0.666` | **`0.926`** | **50 turda `N3` korelasyonda önde** (`p = 0.011`); `N3` genel OLS ölçeği büyük kaldığı için MAE'de `N1_zero` (`0.0426`) en düşük |
 | **`VASC`** (`201 / 52`) | `0.316 ± 0.504`* | **`0.645 ± 0.277`** | `0.0298` | **`0.0230`** | `0.427` | **`0.766`** | **50 turda `N3` hem korelasyonda hem MAE'de önde** (15 turdaki `0.572` vs `0.244` üstünlüğü tersine döndü) |
-| **`SCC`** (`485 / 152`) | `0.418 ± 0.356` | **`0.890 ± 0.053`** | **`0.0251`** | `0.0375` | `0.700` | **`0.931`** | `c0` gerçek LOO `+0.078` iken son tur önizleme `+0.009` üretir (`c1/c2` negatifliğini `−0.009/−0.012` ile yakalar) |
+| **`SCC`** (`485 / 143`) | `0.418 ± 0.356` | **`0.890 ± 0.053`** | **`0.0251`** | `0.0375` | `0.700` | **`0.931`** | `c0` gerçek LOO `+0.078` iken son tur önizleme `+0.009` üretir (`c1/c2` negatifliğini `−0.009/−0.012` ile yakalar) |
 
 *\*`VASC` için 50. turda `1/20` seed'de 6 merkezin tümünde önizleme değişimi `0.0` olduğundan geçerli korelasyon `19/20` seed üzerinden hesaplanmıştır.*
 
