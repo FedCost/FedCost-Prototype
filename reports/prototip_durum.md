@@ -60,17 +60,17 @@ FedAvg, seed 0: merkez 0 dışarıda bırakıldığında dengeli doğruluk 0.370
 
 ### **Hızlı önizleme ne kadar doğru (RQ3)**
 
-Saldırısız FedAvg, son tur, 20 seed; her seed için 6 merkez × 8 sınıf karşılaştırıldı:
+Saldırısız FedAvg, son tur, 20 seed; her seed için 6 merkez × 8 sınıf karşılaştırıldı (50 tur ana rejim ve 15 tur erken eğitim rejimi; ayrıntı: `reports/rq3_report.md`):
 
-| Ölçüm | Sonuç |
-| :---- | :---- |
-| Tek bir koşuda önizleme ile yeniden eğitim arasındaki korelasyon | Ortalama 0.68 ± 0.14 (en kötü seed 0.41, en iyi 0.87) |
-| 20 seed ortalaması alındığında korelasyon | 0.90 |
-| Gerçek etkinin 2 puandan büyük olduğu hücrelerde yön tutarlılığı | 20 hücrenin 19'u |
-| Ortalama mutlak etki, önizleme / yeniden eğitim | 0.026 / 0.045 |
-| Merkezlerin dengeli doğruluk bedeli sıralaması, korelasyon | 0.99 |
+| Ölçüm | Sonuç (50 tur) | Sonuç (15 tur) |
+| :---- | :---- | :---- |
+| Tek bir koşuda önizleme ile yeniden eğitim arasındaki korelasyon | Ortalama 0.71 ± 0.15 (en kötü seed 0.31, en iyi 0.88) | Ortalama 0.68 ± 0.14 (en kötü seed 0.41, en iyi 0.87) |
+| 20 seed ortalaması alındığında korelasyon | 0.94 | 0.90 |
+| Gerçek etkinin 2 puandan büyük olduğu hücrelerde yön tutarlılığı | 22 hücrenin 19'u | 20 hücrenin 19'u |
+| Ortalama mutlak etki, önizleme / yeniden eğitim | 0.022 / 0.042 (medyan oran 1.95×) | 0.026 / 0.045 |
+| Merkezlerin dengeli doğruluk bedeli sıralaması, korelasyon | 0.96 | 0.99 |
 
-Önizleme büyük merkezlerde (0, 1, 2\) iyi çalışıyor (merkez başına korelasyon 0.91 ile 0.92 arası); küçük merkezlerde (3, 4, 5\) etki seed gürültüsünün altında kaldığı için ayırt edici değil. Bedeli küçük tahmin etmesinin nedeni, son turda bir merkezi çıkarmanın o merkezin önceki turlarda modele kattığını geri almaması. Bu karşılaştırma yalnızca FedAvg için yapıldı; Trimmed Mean ve Krum için yeniden eğitim referansı yok.
+Önizleme büyük merkezlerde (0, 1, 2\) iyi çalışıyor (merkez başına korelasyon 50 turda sırasıyla 0.99, 0.89 ve 0.73; 15 turda 0.91 ile 0.92 arası); küçük merkezlerde (3, 4, 5\) etki seed gürültüsünün altında kaldığı için ayırt edici değil. Tüm 48 hücre genelinde önizleme, sınıf bazlı eğitim payını kullanan merkez büyüklüğü tahmincisini (`N3`) 50 turda da geçiyor (tek koşu korelasyonu 0.713 vs 0.615), ancak nadir sınıflarda (DF ve VASC) 50 turda basit merkez büyüklüğü tahmincisinin gerisinde kalıyor. Bedeli küçük tahmin etmesinin nedeni, son turda bir merkezi çıkarmanın o merkezin önceki turlarda modele kattığını geri almaması. Bu karşılaştırma yalnızca FedAvg için yapıldı; Trimmed Mean ve Krum için yeniden eğitim referansı yok.
 
 ## **Konsol nasıl okunmalı**
 

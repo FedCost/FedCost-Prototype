@@ -1,6 +1,6 @@
 # Operatör kuralıyla karar ömrü deneyi (RQ3-Ek)
 
-> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği 15 turluk dönemlerle koşulmuştur (0–14. turlar %30 veri, ardından %50, %75 ve %100 için 15'er tur). RQ1/RQ2 ana sonuçları ise 50 turdur (`docs/experiments/dp_and_attack_sweep_report.md`). Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir; Şevval'in 50 turluk koalisyon ve RQ3 önizleme–yeniden eğitim dosyaları gelince RQ3 sayıları güncellenecektir.
+> **Tur rejimi notu (4 Aralık 2026):** Bu deney kendi tasarımı gereği 15 turluk dönemlerle koşulmuştur (0–14. turlar %30 veri, ardından %50, %75 ve %100 için 15'er tur). RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile RQ3 önizleme–yeniden eğitim ve 64 koalisyonluk Shapley sonuçları (`reports/rq3_report.md`) ise 50 turdur. Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir.
 
 > **Hangi sayıyı alıntılamalı? (3 Aralık 2026)** Bu dosya üç ayrı sonucu kronolojik sırayla taşır. Tezde ve sunumda **yalnızca en alttaki "Ayrı doğrulama bölümüyle yeniden koşu" bölümünün sayıları** kullanılmalı: sınıf eşikleri (MEL/SCC 5, BCC/AK 10, diğerleri 20), karar doğrulama parçasında, eskime testte; yalnız karantinadaki senaryoda 11 eskime, 0 yakalama. Hemen aşağıdaki "Sonuç" tablosu (20/9, 55/27) **eski, bütün sınıflarda 5 puanlık eşik setine** aittir; ortadaki sınıf eşikli tablo (2/2, 12/2) doğrulama bölümü olmadan koşulmuştur. Bu ikisi yalnızca duyarlılık ve tarihçe içindir. Tez metni: `docs/tez_karar_omru.md`.
 

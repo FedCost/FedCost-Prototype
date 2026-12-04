@@ -1,6 +1,6 @@
 # Geri Alma Önizlemesi ve Karar Ömrü (`RQ3-Ek`) — Genel Durum ve Çıktı Özeti
 
-> **Tur rejimi notu (4 Aralık 2026):** Buradaki geri alma önizlemesi, karar ömrü ve RQ3 sonuçları 15 turluk koşulardan gelir. RQ1/RQ2 ana sonuçları ise 50 turdur (`docs/experiments/dp_and_attack_sweep_report.md`). Tezde bu dosyadaki sayılar "15 tur" etiketiyle verilmelidir; Şevval'in 50 turluk koalisyon ve RQ3 önizleme–yeniden eğitim dosyaları gelince RQ3 sayıları güncellenecektir.
+> **Tur rejimi notu (4 Aralık 2026):** Buradaki geri alma önizlemesi, gölge mod, karar ömrü ve operatör kuralı (`RQ3-Ek`) deneyleri kendi tasarımları gereği 15 turluk dönemlerle koşulmuştur. RQ1/RQ2 ana sonuçları (`docs/experiments/dp_and_attack_sweep_report.md`) ile ana RQ3 önizleme–yeniden eğitim doğrulaması ve 64 koalisyonluk Shapley referansı ise 50 turdur (`reports/rq3_report.md`). Tezde bu dosyadaki karar ömrü sayıları "15 tur" etiketiyle verilmelidir.
 
 *Tarih: 3 Aralık 2026 · İncelenen Kaynaklar: Repo (`engine.py`, `scripts/`, `docs/`), `reports/` ve Google Drive (`06_Yazım`, `04_Deneyler`)*
 

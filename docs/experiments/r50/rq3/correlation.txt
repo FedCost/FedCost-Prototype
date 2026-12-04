@@ -1,0 +1,16 @@
+=== RQ3 Correlation Summary (seeds=20) ===
+Single-seed Pearson r : 0.713 +/- 0.153 (min=0.31, max=0.88)
+Single-seed Spearman  : 0.382 +/- 0.145
+20-seed Mean Pearson r: 0.943 (p=1.45e-23)
+20-seed Mean Spearman : 0.769 (p=1.78e-10)
+Pearson r excl. max cell (c0 BCC): 0.874
+Pearson r excl. center 0: 0.751
+Magnitude ratio (retrain / preview): 1.95x
+
+=== Per-Center 8-Class Pearson r (20-seed mean) ===
+Center c0: r = 0.987
+Center c1: r = 0.891
+Center c2: r = 0.725
+Center c3: r = 0.404
+Center c4: r = 0.171
+Center c5: r = 0.054
