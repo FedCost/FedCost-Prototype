@@ -1,0 +1,26 @@
+== attacks: bal.acc (mean class recall) and DF/VASC recall, 15 -> 50 rounds
+fedavg/none/inf        bal 0.380->0.435  DF 0.028->0.156  VASC 0.402->0.543  costDF +0.000->+0.000 costVASC +0.000->+0.000
+trimmed/none/inf       bal 0.262->0.339  DF 0.003->0.051  VASC 0.197->0.481  costDF +0.025->+0.105 costVASC +0.205->+0.062
+krum/none/inf          bal 0.149->0.168  DF 0.000->0.000  VASC 0.000->0.072  costDF +0.028->+0.156 costVASC +0.402->+0.471
+fedavg/0/inf           bal 0.163->0.175  DF 0.212->0.165  VASC 0.145->0.214  costDF -0.184->-0.008 costVASC +0.257->+0.329
+trimmed/0/inf          bal 0.229->0.273  DF 0.003->0.033  VASC 0.138->0.350  costDF +0.025->+0.124 costVASC +0.263->+0.193
+krum/0/inf             bal 0.149->0.168  DF 0.000->0.000  VASC 0.000->0.072  costDF +0.028->+0.156 costVASC +0.402->+0.471
+fedavg/1/inf           bal 0.384->0.435  DF 0.034->0.190  VASC 0.283->0.413  costDF -0.005->-0.034 costVASC +0.119->+0.130
+trimmed/1/inf          bal 0.301->0.373  DF 0.000->0.052  VASC 0.153->0.325  costDF +0.028->+0.105 costVASC +0.249->+0.218
+krum/1/inf             bal 0.149->0.165  DF 0.000->0.000  VASC 0.000->0.011  costDF +0.028->+0.156 costVASC +0.402->+0.533
+fedavg/2/inf           bal 0.389->0.441  DF 0.034->0.175  VASC 0.322->0.456  costDF -0.005->-0.018 costVASC +0.080->+0.087
+trimmed/2/inf          bal 0.260->0.349  DF 0.000->0.045  VASC 0.068->0.306  costDF +0.028->+0.112 costVASC +0.334->+0.237
+krum/2/inf             bal 0.149->0.167  DF 0.000->0.000  VASC 0.000->0.026  costDF +0.028->+0.156 costVASC +0.402->+0.517
+fedavg/3/inf           bal 0.412->0.453  DF 0.072->0.213  VASC 0.533->0.606  costDF -0.044->-0.056 costVASC -0.131->-0.063
+trimmed/3/inf          bal 0.290->0.366  DF 0.021->0.127  VASC 0.379->0.584  costDF +0.007->+0.029 costVASC +0.023->-0.040
+krum/3/inf             bal 0.148->0.175  DF 0.000->0.001  VASC 0.002->0.173  costDF +0.028->+0.155 costVASC +0.400->+0.370
+== dp: bal.acc (mean class recall) and DF/VASC recall, 15 -> 50 rounds
+fedavg/none/inf        bal 0.380->0.435  DF 0.028->0.156  VASC 0.402->0.543  costDF +0.000->+0.000 costVASC +0.000->+0.000
+trimmed/none/inf       bal 0.262->0.339  DF 0.003->0.051  VASC 0.197->0.481  costDF +0.025->+0.105 costVASC +0.205->+0.062
+krum/none/inf          bal 0.149->0.168  DF 0.000->0.000  VASC 0.000->0.072  costDF +0.028->+0.156 costVASC +0.402->+0.471
+fedavg/none/8          bal 0.309->0.325  DF 0.011->0.049  VASC 0.126->0.219  costDF +0.017->+0.107 costVASC +0.276->+0.324
+trimmed/none/8         bal 0.263->0.308  DF 0.001->0.025  VASC 0.047->0.212  costDF +0.027->+0.131 costVASC +0.355->+0.332
+krum/none/8            bal 0.146->0.197  DF 0.019->0.086  VASC 0.008->0.267  costDF +0.009->+0.070 costVASC +0.394->+0.276
+fedavg/none/3          bal 0.276->0.278  DF 0.022->0.035  VASC 0.068->0.100  costDF +0.006->+0.122 costVASC +0.334->+0.443
+trimmed/none/3         bal 0.246->0.267  DF 0.005->0.017  VASC 0.038->0.119  costDF +0.024->+0.139 costVASC +0.363->+0.424
+krum/none/3            bal 0.179->0.187  DF 0.039->0.077  VASC 0.198->0.211  costDF -0.011->+0.079 costVASC +0.204->+0.333
