@@ -475,10 +475,10 @@ def main() -> None:
     args.outdir.mkdir(parents=True, exist_ok=True)
 
     with np.load(args.npz) as data:
-        preview = np.asarray(data["preview"], dtype=np.float64)  # (20, 15, 6, 8)
+        preview = np.asarray(data["preview"], dtype=np.float64)  # (seeds, rounds, 6, 8)
         retrain = np.asarray(data["retrain"], dtype=np.float64)  # (20, 6, 8)
 
-    if preview.shape != (20, 15, N_CLIENTS, N_CLASSES):
+    if preview.ndim != 4 or preview.shape[0] != 20 or preview.shape[2:] != (N_CLIENTS, N_CLASSES):
         raise ValueError(f"Unexpected preview shape: {preview.shape}")
     if retrain.shape != (20, N_CLIENTS, N_CLASSES):
         raise ValueError(f"Unexpected retrain shape: {retrain.shape}")
