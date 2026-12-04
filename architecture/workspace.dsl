@@ -142,13 +142,13 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
         }
 
         dynamic fedcost "ExclusionDecision" "One exclusion decision, from training round to audit record." {
-            fedcost.server -> fedcost.client "1. Send global model"
-            fedcost.client -> fedcost.server "2. Return weights + per-class telemetry"
-            fedcost.server -> fedcost.runs "3. Store updates and exclusion flags"
-            operator -> fedcost.console "4. Open run, ask for exclusion preview"
-            fedcost.console -> fedcost.runs "5. Load this round's updates, re-aggregate without the hospital"
-            fedcost.console -> fedcost.refStore "6. Show retrained reference next to the preview"
-            fedcost.console -> fedcost.auditStore "7. Record EXCLUDED / RETAINED / RE-ADMITTED with note"
+            fedcost.server -> fedcost.client "Send global model"
+            fedcost.client -> fedcost.server "Return weights + per-class telemetry"
+            fedcost.server -> fedcost.runs "Store updates and exclusion flags"
+            operator -> fedcost.console "Open run, ask for exclusion preview"
+            fedcost.console -> fedcost.runs "Load this round's updates, re-aggregate without the hospital"
+            fedcost.console -> fedcost.refStore "Show retrained reference next to the preview"
+            fedcost.console -> fedcost.auditStore "Record EXCLUDED / RETAINED / RE-ADMITTED with note"
             autoLayout lr
         }
 
@@ -178,7 +178,7 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
                 shape Cylinder
             }
             element "Batch" {
-                shape Hexagon
+                shape RoundedBox
             }
             element "Web" {
                 shape WebBrowser
