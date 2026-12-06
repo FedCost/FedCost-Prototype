@@ -34,7 +34,7 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
                 shadow = component "Shadow Mode" "Quarantined hospital keeps training; its update is saved but not aggregated." "engine.run(shadow_clients)"
                 writer = component "Contract Writer" "Writes round logs and client updates in the shared format." "contract.py"
             }
-            simEngine = container "Simulation Engine (CLI)" "Same logic in pure NumPy for fast multi-seed sweeps (about 1.5 s per run)." "Python, NumPy" "Batch"
+            simEngine = container "Simulation Engine (CLI)" "Same logic in pure NumPy for fast multi-seed sweeps (about 4.3 s per 50-round run on CPU)." "Python, NumPy" "Batch"
             runs = container "Run Store" "runs/{run_id}/round_t.json (telemetry, exclusion flags) and updates/r{t}_c{k}.npy (client weights)." "JSON + .npy files" "Store"
 
             reference = container "Reference Measurement" "Retrains all 64 coalitions x 20 seeds; exact per-class Shapley values and leave-one-out cost." "Python, NumPy" "Batch"
@@ -44,7 +44,7 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
             console = container "Federation Health Console" "Per-class progress, client telemetry, exclusion / re-admission preview, defense comparison, audit report." "Python, Streamlit, Plotly" "Web" {
                 runBrowser = component "Run Browser" "Lists real and synthetic runs, labels DP, shadow and partial-data runs." "app.py, console_utils.py"
                 progress = component "Class Progress & Telemetry Views" "Round-by-round recall per class and per hospital; deviation card; epsilon gauge." "app.py"
-                preview = component "Exclusion / Re-admission Preview" "Re-aggregates one round's saved updates with or without a hospital using the engine's rules; no retraining (about 0.2 s)." "preview.py"
+                preview = component "Exclusion / Re-admission Preview" "Re-aggregates one round's saved updates with or without a hospital using the engine's rules; no retraining (warm median 7.3 ms, cold 340.6 ms on arm64 CPU)." "preview.py"
                 compare = component "Defense Comparison & Constraint Filter" "Rule x epsilon grid filtered by minimum rare-class recall and maximum epsilon." "console_utils.apply_constraints"
                 audit = component "Audit Logger" "Records EXCLUDED / RETAINED / RE-ADMITTED with operator note and preview summary; CSV export." "audit_log.py"
             }
