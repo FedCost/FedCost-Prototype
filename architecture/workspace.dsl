@@ -49,6 +49,20 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
                 audit = component "Audit Logger" "Records EXCLUDED / RETAINED / QUARANTINED / RE-ADMITTED with operator note and preview summary; CSV export." "audit_log.py"
             }
             auditStore = container "Audit Log" "runs/audit_log.json" "JSON file" "Store"
+
+            # Level 4 (Code): Structurizr has no native code view and the hosted editor cannot fetch
+            # external files, so the Python modules are modelled here and shown only in the CodeLevel view.
+            codebase = container "FedCost Python Codebase" "Repository modules behind the containers above." "Python 3, NumPy, Flower 1.39, Streamlit" "Code" {
+                cContract = component "contract.py" "N_CLIENTS=6, N_CLASSES=8, FEAT_DIM=1280, CLASS_NAMES. save_features / load_features, save_round, save_update / load_update." "module (shared contract)" "Code"
+                cEngine = component "engine.py" "AGG = {fedavg, trimmed, krum}; agg_* (updates, sizes) -> (W, info). local_train (optional DP-SGD), solve_noise_multiplier, class_recall, run." "module" "Code"
+                cStrategy = component "fedcost_flwr/strategy.py" "class FedCostStrategy(FedAvg): configure_train, aggregate_train, aggregate_evaluate." "Flower 1.39 Strategy" "Code"
+                cServerApp = component "fedcost_flwr/server_app.py" "main(grid, context): rounds, attack and DP config; creates FedCostStrategy." "Flower ServerApp" "Code"
+                cClientApp = component "fedcost_flwr/client_app.py" "train(message, context), evaluate(message, context): local training and per-class (correct, count)." "Flower ClientApp" "Code"
+                cPreview = component "preview.py" "preview_exclusion, preview_readmission, rank_centers, aggregate_updates." "module" "Code"
+                cConsoleUtils = component "console_utils.py" "deviation_card, apply_constraints, is_clean_fedavg." "module" "Code"
+                cAudit = component "audit_log.py" "DECISIONS = EXCLUDED, RETAINED, QUARANTINED, RE-ADMITTED. log_decision, get_audit_df." "module" "Code"
+                cApp = component "app.py" "Five-tab Streamlit console: class progress, telemetry, preview, defense comparison, audit report." "Streamlit" "Code"
+            }
         }
 
         # System context
@@ -108,6 +122,19 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
         fedcost.console.compare -> fedcost.runs "Reads final-round recall"
         fedcost.console.preview -> fedcost.console.audit "Passes preview summary"
         fedcost.console.audit -> fedcost.auditStore "Appends"
+        # Code level
+        fedcost.codebase.cServerApp -> fedcost.codebase.cStrategy "Creates"
+        fedcost.codebase.cStrategy -> fedcost.codebase.cEngine "Aggregates via engine.AGG"
+        fedcost.codebase.cStrategy -> fedcost.codebase.cContract "Writes rounds and updates"
+        fedcost.codebase.cClientApp -> fedcost.codebase.cEngine "local_train, class_recall"
+        fedcost.codebase.cClientApp -> fedcost.codebase.cContract "load_features"
+        fedcost.codebase.cEngine -> fedcost.codebase.cContract "Writes rounds and updates"
+        fedcost.codebase.cPreview -> fedcost.codebase.cEngine "Re-aggregates via engine.AGG"
+        fedcost.codebase.cPreview -> fedcost.codebase.cContract "load_update"
+        fedcost.codebase.cApp -> fedcost.codebase.cPreview "Calls"
+        fedcost.codebase.cApp -> fedcost.codebase.cConsoleUtils "Calls"
+        fedcost.codebase.cApp -> fedcost.codebase.cAudit "Records decisions"
+        fedcost.codebase.cApp -> fedcost.codebase.cContract "Reads runs"
     }
 
     views {
@@ -119,6 +146,7 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
 
         container fedcost "Containers" {
             include *
+            exclude fedcost.codebase
             autoLayout lr
             description "Level 2: deployable / runnable parts and data stores."
         }
@@ -152,16 +180,10 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
             autoLayout lr
         }
 
-        # Level 4 (Code): Structurizr has no native code view, so the class diagram comes in as an image view.
-        # Source: architecture/code_level.mmd (fetched from the public repo, rendered by mermaid.ink).
-        image * "CodeLevel" {
-            mermaid https://raw.githubusercontent.com/FedCost/FedCost-Prototype/main/architecture/code_level.mmd
-            title "Level 4: Code - core modules and the shared contract"
-        }
-
-        properties {
-            "mermaid.url" "https://mermaid.ink"
-            "mermaid.format" "svg"
+        component fedcost.codebase "CodeLevel" {
+            include *
+            autoLayout tb
+            description "Level 4: Code - Python modules and the shared contract."
         }
 
         styles {
@@ -191,6 +213,11 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
             }
             element "Batch" {
                 shape RoundedBox
+            }
+            element "Code" {
+                background #DDEBF7
+                color #000000
+                shape Component
             }
             element "Web" {
                 shape WebBrowser
