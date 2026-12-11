@@ -37,16 +37,16 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
             simEngine = container "Simulation Engine (CLI)" "Same logic in pure NumPy for fast multi-seed sweeps (about 4.3 s per 50-round run on CPU)." "Python, NumPy" "Batch"
             runs = container "Run Store" "runs/{run_id}/round_t.json (telemetry, exclusion flags) and updates/r{t}_c{k}.npy (client weights)." "JSON + .npy files" "Store"
 
-            reference = container "Reference Measurement" "Retrains all 64 coalitions x 20 seeds; exact per-class Shapley values and leave-one-out cost." "Python, NumPy" "Batch"
+            reference = container "Reference Measurement" "Retrains all 63 non-empty coalitions (64 incl. empty) x 20 seeds; exact per-class Shapley values and leave-one-out cost." "Python, NumPy" "Batch"
             refStore = container "Reference Store" "shapley_class.npy, coalition_recall_seeds.npy, class_distribution.csv." "NumPy / CSV" "Store"
             experiments = container "Experiment Scripts" "Attack x defense x DP sweeps, two-period lifecycle, operator-rule simulation." "scripts/*.py" "Batch"
 
             console = container "Federation Health Console" "Per-class progress, client telemetry, exclusion / re-admission preview, defense comparison, audit report." "Python, Streamlit, Plotly" "Web" {
                 runBrowser = component "Run Browser" "Lists real and synthetic runs, labels DP, shadow and partial-data runs." "app.py, console_utils.py"
                 progress = component "Class Progress & Telemetry Views" "Round-by-round recall per class and per hospital; deviation card; epsilon gauge." "app.py"
-                preview = component "Exclusion / Re-admission Preview" "Re-aggregates one round's saved updates with or without a hospital using the engine's rules; no retraining (warm median 7.3 ms, cold 340.6 ms on arm64 CPU)." "preview.py"
+                preview = component "Exclusion / Re-admission Preview" "Re-aggregates one round's saved updates with or without a hospital using the engine's rules; no retraining (warm median ~7.4 ms, cold ~0.3-0.6 s via scripts/bench_preview.py)." "preview.py"
                 compare = component "Defense Comparison & Constraint Filter" "Rule x epsilon grid filtered by minimum rare-class recall and maximum epsilon." "console_utils.apply_constraints"
-                audit = component "Audit Logger" "Records EXCLUDED / RETAINED / RE-ADMITTED with operator note and preview summary; CSV export." "audit_log.py"
+                audit = component "Audit Logger" "Records EXCLUDED / RETAINED / QUARANTINED / RE-ADMITTED with operator note and preview summary; CSV export." "audit_log.py"
             }
             auditStore = container "Audit Log" "runs/audit_log.json" "JSON file" "Store"
         }
@@ -150,6 +150,18 @@ workspace "FedCost" "Class-level cost of protection and exclusion in federated m
             fedcost.console -> fedcost.refStore "Show retrained reference next to the preview"
             fedcost.console -> fedcost.auditStore "Record EXCLUDED / RETAINED / RE-ADMITTED with note"
             autoLayout lr
+        }
+
+        # Level 4 (Code): Structurizr has no native code view, so the class diagram comes in as an image view.
+        # Source: architecture/code_level.mmd (fetched from the public repo, rendered by mermaid.ink).
+        image * "CodeLevel" {
+            mermaid https://raw.githubusercontent.com/FedCost/FedCost-Prototype/main/architecture/code_level.mmd
+            title "Level 4: Code - core modules and the shared contract"
+        }
+
+        properties {
+            "mermaid.url" "https://mermaid.ink"
+            "mermaid.format" "svg"
         }
 
         styles {
