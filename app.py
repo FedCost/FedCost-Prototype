@@ -881,9 +881,9 @@ with tab3:
                 st.info("""
                 ℹ️ **Metodolojik Not (RQ3 — Tek Turluk Yeniden Toplama Tahmini):**
 
-                Bu önizleme, dışlanan merkez(ler) olmadan tüm federasyonu baştan 15 tur **yeniden eğitmek yerine**, mevcut turdaki istemci ağırlıklarını anlık olarak yeniden toplar (*One-Round Counterfactual Re-aggregation*).
+                Bu önizleme, dışlanan merkez(ler) olmadan tüm federasyonu baştan **yeniden eğitmek yerine**, mevcut turdaki istemci ağırlıklarını anlık olarak yeniden toplar (*One-Round Counterfactual Re-aggregation*).
 
-                Saldırısız FedAvg'de, son turda, 20 seed üzerinden yeniden eğitimle karşılaştırıldığında: tek bir koşuda korelasyon ortalama $r = 0.68$ (0.41–0.87 arası), 20 seed ortalamasında $r = 0.90$. Önizleme etkinin yönünü ve merkez sıralamasını büyük ölçüde doğru verir, ancak büyüklüğünü yaklaşık 1.5 kat küçük tahmin eder ve küçük merkezlerde (3, 4, 5) ayırt edici değildir. Tek bir koşudaki sayılar seed gürültüsü içerir; Trimmed Mean ve Krum için yeniden eğitim referansı yoktur.
+                Saldırısız 50 turluk FedAvg'de, son turda, 20 seed üzerinden yeniden eğitimle karşılaştırıldığında: tek bir koşuda korelasyon ortalama $r = 0.71$ (0.31–0.88 arası), 20 seed ortalamasında $r = 0.94$. Önizleme etkinin yönünü ve merkez sıralamasını büyük ölçüde doğru verir (belirgin etkili 22 merkez–sınıf hücresinin 19'unda yön doğru), ancak büyüklüğünü yaklaşık 1.95 kat küçük tahmin eder ve küçük merkezlerde (3, 4, 5) ayırt edici değildir. Nadir sınıflarda (DF, VASC) merkez büyüklüğüne dayalı basit tahminin gerisinde kalır. Tek bir koşudaki sayılar seed gürültüsü içerir; Trimmed Mean ve Krum için yeniden eğitim referansı yoktur.
                 """)
                 h1, h2 = st.columns(2)
                 h1.metric("Mevcut dengeli doğruluk", f"{prev_result['full_balanced_acc']:.1%}")
@@ -928,12 +928,12 @@ with tab3:
                             df_rq3 = pd.DataFrame(comp_rows)
                             fig_rq3 = px.bar(
                                 df_rq3, x="Sınıf", y="Recall Kaybı (%)", color="Maliyet Türü", barmode="group",
-                                title=f"Merkez {tgt}: Hızlı Önizleme vs 15 Turluk Tam Yeniden Eğitim Maliyeti",
+                                title=f"Merkez {tgt}: Hızlı Önizleme vs 50 Turluk Tam Yeniden Eğitim Maliyeti",
                                 color_discrete_map={"Konsol Önizlemesi (Tek Tur)": "#1E88E5", "Gerçek Yeniden Eğitim (Ground Truth LOO)": "#FF8F00"}
                             )
                             fig_rq3.update_layout(height=340)
                             st.plotly_chart(fig_rq3, width="stretch")
-                            st.caption("📌 **Dikkat:** DF (recall ~0.03), SCC (~0.06) ve AK (~0.17) FedAvg tarafından zayıf öğrenildiği için bu sınıfların Shapley değerleri tohum varyansı içindedir.")
+                            st.caption("📌 **Dikkat:** DF (recall ~0.16), SCC (~0.09) ve AK (~0.27) FedAvg tarafından zayıf öğrenildiği için bu sınıfların Shapley değerleri tohum varyansı içindedir.")
                     except Exception:
                         pass
 
